@@ -1,389 +1,385 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ORBIT-TRACKER | Global Control</title>
+<title>ORBIT TRACKER | Control Center</title>
 
-<link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.125/Build/Cesium/Widgets/widgets.css">
+<link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Widgets/widgets.css">
 
 <style>
-:root {
-  --bg:#080d16;
-  --panel:#101a28;
-  --panel2:#142236;
-  --border:#26384e;
-  --text:#edf4ff;
-  --muted:#91a5bd;
-  --cyan:#4de2d0;
-  --green:#64e6a4;
-  --red:#ff697d;
+:root{
+  --bg:#080d14;
+  --panel:#101923;
+  --panel2:#151f2b;
+  --line:#243342;
+  --text:#e8f1f8;
+  --muted:#8496a8;
+  --cyan:#35d9dc;
+  --green:#55e6a5;
+  --red:#ff6474;
+  --yellow:#f4c96b;
 }
 *{box-sizing:border-box}
 body{
   margin:0;background:var(--bg);color:var(--text);
-  font:14px system-ui,Arial,sans-serif
+  font-family:Inter,Segoe UI,Arial,sans-serif;
 }
-button,input{
-  font:inherit
-}
-button{
-  background:#1b2c42;color:var(--text);
-  border:1px solid var(--border);
-  border-radius:8px;padding:10px 13px;
-  cursor:pointer;font-weight:650
-}
-button:hover{border-color:var(--cyan)}
-button:disabled{opacity:.45;cursor:not-allowed}
-.primary{background:var(--cyan);color:#06131a;border:0}
-.danger{color:#ff8795;border-color:#713342}
-input{
-  width:100%;padding:11px;background:#091421;
-  color:white;border:1px solid var(--border);
-  border-radius:8px;margin:7px 0 12px
-}
-label{color:var(--muted)}
-.layout{
-  min-height:100vh;display:grid;
-  grid-template-columns:230px 1fr
-}
-.sidebar{
-  background:#0c1420;border-right:1px solid var(--border);
-  padding:18px 12px
-}
-.logo{font-size:21px;font-weight:900;letter-spacing:2px;padding:10px}
-.logo span{color:var(--cyan)}
-.sublogo{color:var(--muted);font-size:10px;padding:0 10px 25px}
-.nav{
-  display:block;width:100%;text-align:left;
-  margin:4px 0;background:transparent;border-color:transparent;
-  color:var(--muted)
-}
-.nav.active,.nav:hover{
-  background:#15283a;color:var(--cyan);
-  border-color:#254357
-}
-.sidebar-bottom{margin-top:30px;border-top:1px solid var(--border);padding-top:15px}
-.main{min-width:0;padding:20px}
-.topbar{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px
-}
-.muted{color:var(--muted)}
-.small{font-size:11px;color:var(--muted)}
-.status{margin-top:10px;color:var(--muted);min-height:20px}
-.card{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:12px;padding:16px;min-width:0
-}
-.stats{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:12px;margin-bottom:14px
-}
-.stat strong{display:block;font-size:25px;margin-top:9px}
-.stat span{font-size:11px;color:var(--muted)}
-.content-grid{
-  display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px
-}
-#globe{
-  height:560px;width:100%;border-radius:9px;overflow:hidden;
-  background:#050b14
-}
-.cesium-viewer-bottom{display:none}
-.panel-title{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:8px;margin-bottom:14px
-}
-.panel-title h2{font-size:16px;margin:0}
-.item{
-  padding:12px 0;border-bottom:1px solid var(--border)
-}
-.item:last-child{border-bottom:0}
-.dot{
-  display:inline-block;width:8px;height:8px;
-  background:var(--green);border-radius:50%;margin-right:7px
-}
+button,input,select{font:inherit}
+button{cursor:pointer}
 .hidden{display:none!important}
-.page{display:none}
-.page.active{display:block}
-.two{
-  display:grid;grid-template-columns:1fr 1fr;gap:14px
+.muted{color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}
+.brand{font-size:21px;font-weight:900;letter-spacing:2px}
+.brand span{color:var(--cyan)}
+.auth-screen{
+  min-height:100vh;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(circle at 50% 0,#153044 0,transparent 45%),var(--bg)
 }
-.notice{
-  background:#0b1725;border:1px solid var(--border);
-  border-radius:9px;padding:13px;color:#b8c9dc;
-  font-size:12px;line-height:1.6
+.auth-card{
+  width:min(430px,100%);padding:30px;background:var(--panel);
+  border:1px solid var(--line);border-radius:18px;
 }
-.auth{
-  max-width:470px;margin:55px auto
+.auth-card h1{font-size:24px;margin-bottom:6px}
+.field{width:100%;padding:13px;margin:7px 0 13px;background:#09121b;
+  border:1px solid var(--line);border-radius:9px;color:white}
+.btn{
+  padding:11px 15px;border-radius:9px;border:1px solid var(--line);
+  background:#1a2937;color:var(--text);font-weight:650
 }
-.auth h1{letter-spacing:2px}
+.btn:hover{border-color:var(--cyan)}
+.btn.primary{background:var(--cyan);color:#061317;border-color:var(--cyan)}
+.btn.danger{background:#3a1d27;border-color:#713344;color:#ffb5bd}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.full{width:100%;margin:5px 0}
+.status{font-size:13px;color:var(--muted);min-height:20px;margin-top:12px}
+.checkline{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#b7c7d5;line-height:1.5}
+.app{min-height:100vh}
+.topbar{
+  height:68px;padding:0 22px;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--line);
+  background:#0c141e;position:sticky;top:0;z-index:20
+}
+.top-right{display:flex;align-items:center;gap:12px}
+.layout{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:calc(100vh - 68px)}
+.sidebar{
+  background:#0c141e;border-right:1px solid var(--line);
+  padding:20px 12px
+}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#63798d;padding:15px 10px 8px}
+.nav{
+  display:block;width:100%;text-align:left;padding:11px 12px;margin:3px 0;
+  color:#9fb0c0;background:transparent;border:0;border-radius:8px
+}
+.nav:hover,.nav.active{background:#172936;color:var(--cyan)}
+.main{padding:22px;min-width:0}
+.page-title{font-size:25px;margin:0 0 5px}
+.page-head{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.stat,.panel{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;padding:17px
+}
+.stat .value{font-size:27px;font-weight:800;margin-top:9px}
+.stat .caption{font-size:12px;color:var(--muted)}
+.content-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.8fr);gap:14px;margin-top:14px}
+.panel h2{font-size:16px;margin:0 0 15px}
+#globe{height:510px;width:100%;overflow:hidden;border-radius:10px;background:#07111b}
+.map-panel{padding:12px}
+.map-heading{display:flex;justify-content:space-between;align-items:center;padding:5px 5px 12px}
+.list-item{padding:13px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.list-item:last-child{border-bottom:0}
+.pill{display:inline-block;padding:4px 8px;border-radius:30px;font-size:11px;background:#17342f;color:var(--green)}
+.pill.off{background:#35242a;color:#ff9eaa}
+.pill.warn{background:#3a3020;color:var(--yellow)}
+.action-row{display:flex;gap:8px;flex-wrap:wrap}
+.section{display:none}
+.section.active{display:block}
 .table-wrap{overflow:auto}
-table{width:100%;border-collapse:collapse;text-align:left}
-th,td{padding:12px;border-bottom:1px solid var(--border);white-space:nowrap}
-th{color:var(--muted);font-size:11px}
-.empty{color:var(--muted);padding:20px 0}
-@media(max-width:900px){
- .layout{grid-template-columns:1fr}
- .sidebar{border-right:0;border-bottom:1px solid var(--border)}
- .nav{width:auto;display:inline-block}
- .sidebar-bottom{display:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:13px}
+.notice{padding:13px;background:#101f2a;border:1px solid #25404d;border-radius:9px;color:#a9c2d0;font-size:12px;line-height:1.6}
+.client-shell{max-width:850px;margin:35px auto;padding:0 16px}
+.client-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px;margin-bottom:15px}
+.client-card h2{margin-top:0}
+.client-status{padding:12px;border-radius:9px;background:#0b1720;margin:15px 0;font-size:13px}
+.metric-line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+@media(max-width:950px){
+ .grid{grid-template-columns:repeat(2,1fr)}
  .content-grid{grid-template-columns:1fr}
- .stats{grid-template-columns:repeat(2,1fr)}
 }
-@media(max-width:560px){
- .main{padding:12px}
- .two{grid-template-columns:1fr}
+@media(max-width:700px){
+ .layout{grid-template-columns:1fr}
+ .sidebar{display:flex;overflow:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}
+ .nav-label{display:none}
+ .nav{white-space:nowrap;width:auto;margin:0 3px}
+ .main{padding:14px}
+ .topbar{padding:0 13px}
+ .top-right .small{display:none}
  #globe{height:390px}
- .logo{padding-bottom:4px}
+ .grid{gap:8px}
+ .stat{padding:12px}
+ .stat .value{font-size:22px}
+ .page-head{align-items:flex-start;flex-direction:column}
 }
 </style>
 </head>
 
 <body>
 
-<div id="authScreen" class="auth card">
-  <div class="logo">ORB<span>I</span>T-TRACKER</div>
-  <h1>ORBIT ACCESS</h1>
-  <p class="muted">Entre na sua conta para acessar os recursos disponíveis.</p>
+<!-- LOGIN -->
+<section id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="brand">ORB<span>I</span>T TRACKER</div>
+    <p class="small">SECURE LOCATION PLATFORM</p>
+    <h1>Acesse sua conta</h1>
+    <p class="muted">Entre para acessar seu portal de localização.</p>
 
-  <label>E-mail</label>
-  <input id="email" type="email" placeholder="seu@email.com">
+    <label class="small">E-mail</label>
+    <input id="email" class="field" type="email" autocomplete="email" placeholder="seu@email.com">
 
-  <label>Senha</label>
-  <input id="password" type="password" placeholder="Sua senha">
+    <label class="small">Senha</label>
+    <input id="password" class="field" type="password" autocomplete="current-password" placeholder="Sua senha">
 
-  <button class="primary" id="loginEmail">Entrar</button>
-  <button id="registerEmail">Criar conta</button>
-  <button id="loginGoogle">Entrar com Google</button>
-  <div id="authMessage" class="status"></div>
+    <button id="loginEmail" class="btn primary full">Entrar com e-mail</button>
+    <button id="registerEmail" class="btn full">Criar conta</button>
+    <button id="loginGoogle" class="btn full">Continuar com Google</button>
 
-  <div class="notice">
-    A localização nunca será compartilhada automaticamente.
-    O compartilhamento depende de autorização expressa.
+    <div id="authStatus" class="status"></div>
+    <div class="notice">O compartilhamento de localização é opcional. Nenhuma localização é enviada antes da autorização do usuário.</div>
   </div>
-</div>
+</section>
 
-<div id="appScreen" class="layout hidden">
-
-<aside class="sidebar">
-  <div class="logo">ORB<span>I</span>T</div>
-  <div class="sublogo">GLOBAL CONTROL PLATFORM</div>
-
-  <button class="nav active" data-page="overview">◉ Global View</button>
-  <button class="nav" data-page="clients">♙ Clients</button>
-  <button class="nav" data-page="devices">▣ Devices</button>
-  <button class="nav" data-page="locations">⌖ Locations</button>
-  <button class="nav" data-page="analytics">▥ Analytics</button>
-  <button class="nav" data-page="history">◷ History</button>
-  <button class="nav" data-page="notifications">♢ Notifications</button>
-  <button class="nav" data-page="orbitai">✧ ORBIT AI</button>
-  <button class="nav" data-page="security">⬡ Security</button>
-  <button class="nav" data-page="settings">⚙ Settings</button>
-
-  <div class="sidebar-bottom">
-    <div class="small">ACCOUNT</div>
-    <div id="accountName">Conta conectada</div>
-    <button id="logout" class="danger" style="margin-top:12px;width:100%">Sair</button>
-  </div>
-</aside>
-
-<main class="main">
-
-<div class="topbar">
-  <div>
-    <div class="small">ORBIT-TRACKER / CONTROL CENTER</div>
-    <h2 id="pageTitle">Global View</h2>
-  </div>
-  <div>
-    <span class="dot"></span>
-    <span id="connection">Conectado</span>
-  </div>
-</div>
-
-<section id="overview" class="page active">
-
-  <div class="stats">
-    <div class="card stat">
-      <span>COMPARTILHAMENTOS ATIVOS</span>
-      <strong id="statActive">0</strong>
+<!-- CUSTOMER PORTAL -->
+<section id="clientScreen" class="hidden">
+  <header class="topbar">
+    <div class="brand">ORB<span>I</span>T TRACKER</div>
+    <div class="top-right">
+      <span class="small" id="clientEmail"></span>
+      <button class="btn" id="clientLogout">Sair</button>
     </div>
-    <div class="card stat">
-      <span>CLIENTES COM DADOS</span>
-      <strong id="statClients">0</strong>
-    </div>
-    <div class="card stat">
-      <span>DISPOSITIVOS OBSERVADOS</span>
-      <strong id="statDevices">0</strong>
-    </div>
-    <div class="card stat">
-      <span>ÚLTIMA ATUALIZAÇÃO</span>
-      <strong id="statUpdate" style="font-size:14px">--</strong>
-    </div>
-  </div>
+  </header>
 
-  <div class="content-grid">
-    <section class="card">
-      <div class="panel-title">
-        <h2>Global Satellite View</h2>
-        <span class="small">3D EARTH</span>
+  <main class="client-shell">
+    <div class="client-card">
+      <div class="small">CUSTOMER PORTAL</div>
+      <h1>Compartilhamento de localização</h1>
+      <p class="muted">Você controla quando sua localização é compartilhada.</p>
+
+      <label class="small">Nome de exibição</label>
+      <input id="nickname" class="field" maxlength="32" placeholder="Digite seu nome ou apelido">
+
+      <label class="checkline">
+        <input id="consent" type="checkbox">
+        <span>Autorizo o compartilhamento da minha localização com o administrador do ORBIT TRACKER enquanto o compartilhamento estiver ativo. Entendo que posso interromper a qualquer momento.</span>
+      </label>
+
+      <div class="action-row" style="margin-top:18px">
+        <button id="shareBtn" class="btn primary">Iniciar compartilhamento</button>
+        <button id="stopBtn" class="btn danger" disabled>Parar compartilhamento</button>
       </div>
-      <div id="globe"></div>
-      <div class="status" id="globeStatus">Carregando globo 3D...</div>
-    </section>
 
-    <section class="card">
-      <div class="panel-title">
-        <h2>Clientes ativos</h2>
-        <span class="small" id="clientCount">0</span>
-      </div>
-      <div id="clientList" class="empty">
-        Nenhum compartilhamento ativo.
-      </div>
-    </section>
-  </div>
-
-</section>
-
-<section id="clients" class="page card">
-  <div class="panel-title"><h2>Clients</h2></div>
-  <div class="notice">
-    Os clientes são identificados pelos registros de compartilhamento
-    disponíveis no Firebase. Não são criados clientes fictícios.
-  </div>
-  <div id="clientsTable"></div>
-</section>
-
-<section id="devices" class="page card">
-  <h2>Devices</h2>
-  <p class="muted">Dispositivos que possuem um compartilhamento ativo.</p>
-  <div id="devicesList" class="empty">Nenhum dispositivo registrado.</div>
-</section>
-
-<section id="locations" class="page card">
-  <h2>Locations</h2>
-  <p class="muted">Coordenadas enviadas voluntariamente pelos clientes.</p>
-  <div id="locationsList" class="empty">Nenhuma localização disponível.</div>
-</section>
-
-<section id="analytics" class="page card">
-  <h2>Analytics</h2>
-  <div class="two">
-    <div class="card">
-      <div class="small">COMPARTILHAMENTOS ATIVOS</div>
-      <h1 id="analyticsActive">0</h1>
+      <div id="shareStatus" class="client-status">Compartilhamento desligado.</div>
     </div>
-    <div class="card">
-      <div class="small">PRECISÃO MÉDIA</div>
-      <h1 id="analyticsAccuracy">--</h1>
+
+    <div class="client-card">
+      <h2>Privacidade e segurança</h2>
+      <div class="metric-line"><span>Compartilhamento automático</span><strong>Desativado</strong></div>
+      <div class="metric-line"><span>Controle de autorização</span><strong>Você</strong></div>
+      <div class="metric-line"><span>Destino dos dados</span><strong>Administrador</strong></div>
+      <p class="small">Quando você parar, o sistema interrompe a leitura de localização e solicita a remoção do seu registro atual. O navegador também pode solicitar permissão de localização.</p>
     </div>
-  </div>
-  <p class="muted">Indicadores calculados apenas a partir dos dados disponíveis.</p>
+  </main>
 </section>
 
-<section id="history" class="page card">
-  <h2>History</h2>
-  <p class="muted">
-    O Firebase atual guarda somente a posição atual. Por isso, esta tela
-    apresenta as últimas atualizações recebidas nesta sessão, sem
-    inventar histórico anterior.
-  </p>
-  <div id="historyList" class="empty">Aguardando atualizações.</div>
-</section>
-
-<section id="notifications" class="page card">
-  <h2>Notifications</h2>
-  <div id="notificationsList" class="empty">
-    Nenhuma notificação disponível.
-  </div>
-</section>
-
-<section id="orbitai" class="page card">
-  <h2>ORBIT AI</h2>
-  <p class="muted">
-    Assistente de análise do painel. Esta versão não possui conexão
-    com um serviço de inteligência artificial.
-  </p>
-  <div class="notice">
-    Para ativar uma IA real, será necessário configurar um backend
-    seguro. Não coloque chaves privadas de IA neste arquivo.
-  </div>
-</section>
-
-<section id="security" class="page card">
-  <h2>Security Center</h2>
-  <div class="item">Autenticação Firebase: <span id="securityAuth">--</span></div>
-  <div class="item">Identidade administrativa: <span id="securityAdmin">--</span></div>
-  <div class="item">Compartilhamento voluntário: ativo como requisito</div>
-  <div class="item">Leitura pública: deve permanecer bloqueada nas regras</div>
-  <div class="notice">
-    O controle visual de acesso não substitui as regras de segurança
-    do Firebase Realtime Database.
-  </div>
-</section>
-
-<section id="settings" class="page card">
-  <h2>Settings</h2>
-  <p class="muted">Preferências da sessão atual.</p>
-  <button id="refreshData">Atualizar dados</button>
-  <button id="logout2" class="danger">Sair da conta</button>
-  <div id="settingsStatus" class="status"></div>
-</section>
-
-</main>
-</div>
-
-<!-- CLIENTE: COMPARTILHAMENTO VOLUNTÁRIO -->
-<section id="visitorScreen" class="hidden" style="max-width:650px;margin:35px auto;padding:15px">
-  <div class="card">
-    <div class="logo">ORB<span>I</span>T-TRACKER</div>
-    <h2>Compartilhar minha localização</h2>
-    <p class="muted">
-      Sua localização só será compartilhada quando você autorizar.
-      O administrador poderá visualizar os dados enquanto o
-      compartilhamento estiver ativo.
-    </p>
-
-    <label>Nome de exibição</label>
-    <input id="nickname" maxlength="32" placeholder="Escolha um apelido">
-
-    <label>
-      <input type="checkbox" id="consent" style="width:auto">
-      Autorizo o compartilhamento da minha localização com o administrador.
-    </label>
-
-    <p>
-      <button class="primary" id="shareBtn">Compartilhar minha localização</button>
-      <button class="danger" id="stopBtn" disabled>Parar compartilhamento</button>
-    </p>
-
-    <div id="visitorStatus" class="status">Compartilhamento desligado.</div>
-
-    <div class="notice">
-      Você pode interromper o compartilhamento a qualquer momento.
-      Ao parar, a posição atual será removida do banco de dados.
+<!-- ADMIN PORTAL -->
+<section id="adminScreen" class="app hidden">
+  <header class="topbar">
+    <div class="brand">ORB<span>I</span>T <span style="color:#e8f1f8">CONTROL</span></div>
+    <div class="top-right">
+      <span class="small">ADMINISTRATOR ACCESS</span>
+      <button id="adminLogout" class="btn">Sair</button>
     </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="nav-label">MONITORAMENTO</div>
+      <button class="nav active" data-page="overview">◈ Visão geral</button>
+      <button class="nav" data-page="global">◎ Visão global</button>
+      <button class="nav" data-page="clients">♙ Clientes</button>
+      <button class="nav" data-page="devices">▣ Dispositivos</button>
+      <div class="nav-label">INTELIGÊNCIA</div>
+      <button class="nav" data-page="locations">⌖ Localizações</button>
+      <button class="nav" data-page="analytics">▥ Análises</button>
+      <button class="nav" data-page="history">◷ Histórico</button>
+      <button class="nav" data-page="notifications">♧ Notificações</button>
+      <button class="nav" data-page="assistant">✧ ORBIT AI</button>
+      <div class="nav-label">SISTEMA</div>
+      <button class="nav" data-page="security">⬡ Segurança</button>
+      <button class="nav" data-page="settings">⚙ Configurações</button>
+    </aside>
+
+    <main class="main">
+      <!-- OVERVIEW -->
+      <section id="page-overview" class="section active">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Central de controle</h1>
+            <div class="muted small">Resumo dos compartilhamentos autorizados.</div>
+          </div>
+          <span class="pill">SISTEMA CONECTADO</span>
+        </div>
+
+        <div class="grid">
+          <div class="stat"><div class="caption">Compartilhamentos ativos</div><div class="value" id="statActive">0</div></div>
+          <div class="stat"><div class="caption">Registros recebidos</div><div class="value" id="statTotal">0</div></div>
+          <div class="stat"><div class="caption">Última atualização</div><div class="value" id="statLast">--</div></div>
+          <div class="stat"><div class="caption">Estado do banco</div><div class="value" style="font-size:19px" id="dbState">Conectando</div></div>
+        </div>
+
+        <div class="content-grid">
+          <div class="panel map-panel">
+            <div class="map-heading"><h2>Visão orbital</h2><span class="small">IMAGEM DE SATÉLITE</span></div>
+            <div id="globe"></div>
+          </div>
+          <div class="panel">
+            <h2>Compartilhamentos recentes</h2>
+            <div id="recentList" class="empty">Aguardando dados autorizados.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GLOBAL -->
+      <section id="page-global" class="section">
+        <div class="page-head"><div><h1 class="page-title">Visão global</h1><p class="muted small">Globo 3D com posições compartilhadas.</p></div></div>
+        <div class="panel map-panel"><div id="globeLarge" style="height:620px;border-radius:10px"></div></div>
+        <p class="small">As imagens de satélite são imagens cartográficas, não vídeo ao vivo. Somente as posições enviadas com autorização podem ser atualizadas em tempo real.</p>
+      </section>
+
+      <!-- CLIENTS -->
+      <section id="page-clients" class="section">
+        <h1 class="page-title">Clientes</h1>
+        <p class="muted small">Contas que possuem compartilhamento ativo no momento.</p>
+        <div class="panel table-wrap">
+          <table><thead><tr><th>Nome</th><th>Identificador</th><th>Status</th><th>Atualização</th></tr></thead>
+          <tbody id="clientsTable"><tr><td colspan="4">Nenhum registro.</td></tr></tbody></table>
+        </div>
+      </section>
+
+      <!-- DEVICES -->
+      <section id="page-devices" class="section">
+        <h1 class="page-title">Dispositivos</h1>
+        <p class="muted">O sistema não coleta inventário de aparelhos nem identifica dispositivos sem autorização.</p>
+        <div class="panel">
+          <h2>Dados disponíveis</h2>
+          <div class="metric-line"><span>Dispositivos com compartilhamento ativo</span><strong id="deviceCount">0</strong></div>
+          <div class="metric-line"><span>Identificação de hardware</span><strong>Não coletada</strong></div>
+          <div class="metric-line"><span>Dados do navegador</span><strong>Não armazenados</strong></div>
+        </div>
+      </section>
+
+      <!-- LOCATIONS -->
+      <section id="page-locations" class="section">
+        <h1 class="page-title">Localizações</h1>
+        <p class="muted small">Posições atuais enviadas por usuários que autorizaram o compartilhamento.</p>
+        <div class="panel table-wrap">
+          <table><thead><tr><th>Nome</th><th>Latitude</th><th>Longitude</th><th>Precisão</th><th>Horário</th></tr></thead>
+          <tbody id="locationsTable"><tr><td colspan="5">Nenhuma localização disponível.</td></tr></tbody></table>
+        </div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section id="page-analytics" class="section">
+        <h1 class="page-title">Análises</h1>
+        <p class="muted small">Estatísticas calculadas a partir dos registros atuais.</p>
+        <div class="grid">
+          <div class="stat"><div class="caption">Registros atuais</div><div class="value" id="analyticsTotal">0</div></div>
+          <div class="stat"><div class="caption">Precisão média</div><div class="value" id="analyticsAccuracy">--</div></div>
+          <div class="stat"><div class="caption">Atualizados recentemente</div><div class="value" id="analyticsRecent">0</div></div>
+          <div class="stat"><div class="caption">Com dados válidos</div><div class="value" id="analyticsValid">0</div></div>
+        </div>
+        <div class="panel" style="margin-top:14px"><h2>Resumo</h2><div id="analyticsSummary" class="muted">Aguardando registros.</div></div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="page-history" class="section">
+        <h1 class="page-title">Histórico da sessão</h1>
+        <p class="muted small">Atualizações recebidas desde que este painel foi aberto. Não representa um histórico permanente.</p>
+        <div class="panel table-wrap">
+          <table><thead><tr><th>Horário recebido</th><th>Cliente</th><th>Latitude</th><th>Longitude</th></tr></thead>
+          <tbody id="historyTable"><tr><td colspan="4">Nenhuma atualização nesta sessão.</td></tr></tbody></table>
+        </div>
+      </section>
+
+      <!-- NOTIFICATIONS -->
+      <section id="page-notifications" class="section">
+        <h1 class="page-title">Notificações</h1>
+        <p class="muted small">Eventos observados nos dados atuais do Firebase.</p>
+        <div class="panel" id="notificationList"><div class="empty">Nenhum evento registrado.</div></div>
+      </section>
+
+      <!-- AI -->
+      <section id="page-assistant" class="section">
+        <h1 class="page-title">ORBIT AI</h1>
+        <p class="muted small">Assistente local de consulta dos dados disponíveis.</p>
+        <div class="panel">
+          <h2>Assistente de análise</h2>
+          <p class="small">Este módulo usa os dados carregados no painel. Não é um modelo generativo conectado à internet.</p>
+          <div id="aiOutput" class="notice">Olá. Posso resumir os compartilhamentos atuais e informar o estado do painel.</div>
+          <div class="action-row" style="margin-top:14px">
+            <button class="btn primary" id="aiSummary">Gerar resumo</button>
+            <button class="btn" id="aiAccuracy">Analisar precisão</button>
+            <button class="btn" id="aiStatus">Verificar estado</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECURITY -->
+      <section id="page-security" class="section">
+        <h1 class="page-title">Segurança</h1>
+        <div class="panel">
+          <h2>Autenticação administrativa</h2>
+          <div class="metric-line"><span>Administrador autorizado</span><strong>UID restrito</strong></div>
+          <div class="metric-line"><span>Verificação no navegador</span><strong id="securityUid">--</strong></div>
+          <div class="metric-line"><span>Leitura dos dados</span><strong>Controlada pelas regras Firebase</strong></div>
+          <div class="notice">A interface verifica o UID, mas a proteção real depende das regras de segurança do Firebase Realtime Database.</div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="page-settings" class="section">
+        <h1 class="page-title">Configurações</h1>
+        <div class="panel">
+          <h2>Preferências do painel</h2>
+          <div class="metric-line"><span>Atualização de dados</span><strong>Tempo real via Firebase</strong></div>
+          <div class="metric-line"><span>Mapa</span><strong>Globo 3D / Satélite</strong></div>
+          <div class="metric-line"><span>Histórico</span><strong>Somente sessão atual</strong></div>
+          <div class="metric-line"><span>Coleta oculta</span><strong>Desativada</strong></div>
+          <button id="refreshData" class="btn primary" style="margin-top:15px">Atualizar painel</button>
+        </div>
+      </section>
+
+      <div id="adminStatus" class="status"></div>
+    </main>
   </div>
 </section>
+
+<script src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"></script>
 
 <script type="module">
-import { initializeApp } from
-'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
- getAuth, GoogleAuthProvider, signInWithPopup,
- signInWithEmailAndPassword, createUserWithEmailAndPassword,
- signOut, onAuthStateChanged
-} from
-'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+ getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,
+ signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getDatabase,ref,onValue,set,remove} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-import {
- getDatabase, ref, set, onValue, remove
-} from
-'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
-
-const firebaseConfig = {
+/* CONFIGURAÇÃO FIREBASE DO PROJETO */
+const firebaseConfig={
  apiKey:"AIzaSyBklNUldnoTE85l7SNe6DNSzN4Mo3mhIqc",
  authDomain:"fs0ciety-3027d.firebaseapp.com",
  databaseURL:"https://fs0ciety-3027d-default-rtdb.firebaseio.com",
@@ -394,401 +390,377 @@ const firebaseConfig = {
  measurementId:"G-RB3BKYQY1E"
 };
 
-const ADMIN_UID = "HBubRESbQ2QAFdnXtKmqhh2J2xM2";
+const ADMIN_UID="HBubRESbQ2QAFdnXtKmqhh2J2xM2";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const $=id=>document.getElementById(id);
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getDatabase(app);
-const $ = id => document.getElementById(id);
+let currentUser=null;
+let watchId=null;
+let unsubscribeShares=null;
+let shares={};
+let history=[];
+let notifications=[];
+let viewers=[];
+let globe1=null;
+let globe2=null;
+let globeReady=false;
 
-let currentUser = null;
-let sharingWatch = null;
-let unsubscribe = null;
-let viewer = null;
-let entities = {};
-let history = [];
-let latestData = {};
-
-function message(id,text){
- $(id).textContent = text;
+function message(id,text){$(id).textContent=text}
+function showOnly(id){
+ ["authScreen","clientScreen","adminScreen"].forEach(x=>$(x).classList.add("hidden"));
+ $(id).classList.remove("hidden");
+}
+function escapeText(value){
+ return String(value??"").slice(0,100);
+}
+function formatTime(value){
+ if(!value)return "--";
+ return new Date(value).toLocaleString("pt-BR");
+}
+function validRecord(v){
+ return v && typeof v.lat==="number" && typeof v.lng==="number" &&
+        Number.isFinite(v.lat) && Number.isFinite(v.lng) &&
+        v.lat>=-90 && v.lat<=90 && v.lng>=-180 && v.lng<=180;
 }
 
-function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- })[c]);
-}
-
-function isAdmin(){
- return currentUser && currentUser.uid === ADMIN_UID;
-}
-
-function stopWatch(){
- if(sharingWatch !== null && navigator.geolocation){
-  navigator.geolocation.clearWatch(sharingWatch);
- }
- sharingWatch = null;
- $("shareBtn").disabled = false;
- $("stopBtn").disabled = true;
-}
-
-async function stopSharing(){
- stopWatch();
-
- if(currentUser && !currentUser.isAnonymous){
-  message("visitorStatus","Sessão encerrada ou não autorizada para compartilhar.");
-  return;
- }
-
- if(currentUser){
-  try{
-   await remove(ref(db,"shares/"+currentUser.uid));
-   message("visitorStatus","Compartilhamento encerrado e registro removido.");
-  }catch(e){
-   message("visitorStatus","Não foi possível remover o registro: "+e.message);
-  }
- }
-
- $("consent").checked = false;
-}
-
-function setupGlobe(){
+/* AUTH */
+$("loginEmail").onclick=async()=>{
  try{
-  viewer = new Cesium.Viewer("globe",{
-   animation:false,
-   timeline:false,
-   geocoder:false,
-   homeButton:true,
-   sceneModePicker:false,
-   navigationHelpButton:false,
-   baseLayerPicker:true,
-   fullscreenButton:true,
-   infoBox:true,
-   selectionIndicator:true
-  });
+  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+ }catch(e){message("authStatus","Não foi possível entrar: "+e.message)}
+};
+$("registerEmail").onclick=async()=>{
+ try{
+  await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+ }catch(e){message("authStatus","Não foi possível criar a conta: "+e.message)}
+};
+$("loginGoogle").onclick=async()=>{
+ try{await signInWithPopup(auth,new GoogleAuthProvider())}
+ catch(e){message("authStatus","Falha no Google: "+e.message)}
+};
+$("clientLogout").onclick=()=>signOut(auth);
+$("adminLogout").onclick=()=>signOut(auth);
 
-  viewer.scene.globe.enableLighting = true;
+/* CESIUM GLOBE */
+function createGlobe(elementId){
+ const el=$(elementId);
+ if(!el || !window.Cesium)return null;
+ try{
+  const viewer=new Cesium.Viewer(elementId,{
+   animation:false,timeline:false,baseLayerPicker:false,
+   geocoder:false,homeButton:true,sceneModePicker:false,
+   navigationHelpButton:false,fullscreenButton:false,
+   infoBox:false,selectionIndicator:false,
+   imageryProvider:false,
+   terrainProvider:new Cesium.EllipsoidTerrainProvider()
+  });
+  viewer.imageryLayers.addImageryProvider(
+   new Cesium.UrlTemplateImageryProvider({
+    url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    credit:"Tiles © Esri"
+   })
+  );
+  viewer.scene.globe.enableLighting=true;
   viewer.camera.setView({
-   destination:Cesium.Cartesian3.fromDegrees(-45,-15,18000000)
+   destination:Cesium.Cartesian3.fromDegrees(-45,-14,23000000)
   });
-
-  message("globeStatus","Globo 3D carregado.");
+  return viewer;
  }catch(e){
-  message("globeStatus","Falha ao carregar o globo: "+e.message);
+  console.error("Globo não inicializado",e);
+  return null;
  }
 }
-
-function clearMarkers(){
- if(!viewer)return;
- Object.values(entities).forEach(e=>viewer.entities.remove(e));
- entities={};
+function initGlobes(){
+ if(globeReady)return;
+ globe1=createGlobe("globe");
+ globe2=createGlobe("globeLarge");
+ globeReady=true;
+ renderGlobePoints();
 }
-
-function showData(data){
- latestData = data || {};
- clearMarkers();
-
- const entries = Object.entries(latestData).filter(([uid,v])=>
-  v && v.sharing === true &&
-  Number.isFinite(v.lat) &&
-  Number.isFinite(v.lng)
- );
-
- const accuracyValues = [];
- const bounds = [];
-
- $("clientList").replaceChildren();
- $("clientsTable").replaceChildren();
- $("devicesList").replaceChildren();
- $("locationsList").replaceChildren();
-
- $("statActive").textContent = entries.length;
- $("statClients").textContent = entries.length;
- $("statDevices").textContent = entries.length;
- $("clientCount").textContent = entries.length;
- $("analyticsActive").textContent = entries.length;
-
- if(entries.length===0){
-  $("clientList").textContent="Nenhum compartilhamento ativo.";
-  $("clientsTable").textContent="Nenhum cliente com compartilhamento ativo.";
-  $("devicesList").textContent="Nenhum dispositivo ativo.";
-  $("locationsList").textContent="Nenhuma localização disponível.";
-  $("statUpdate").textContent="--";
-  $("analyticsAccuracy").textContent="--";
-  return;
- }
-
- let accuracySum=0;
- let accuracyCount=0;
- let lastUpdate=0;
-
- entries.forEach(([uid,v])=>{
-  const name=String(v.nickname || "Cliente");
-  const lat=v.lat;
-  const lng=v.lng;
-  const accuracy=Number(v.accuracy)||0;
-  const updatedAt=Number(v.updatedAt)||0;
-
-  if(accuracy>0){
-   accuracySum+=accuracy;
-   accuracyCount++;
-  }
-  lastUpdate=Math.max(lastUpdate,updatedAt);
-
-  const position=Cesium.Cartesian3.fromDegrees(lng,lat,0);
-
-  if(viewer){
-   entities[uid]=viewer.entities.add({
-    position,
-    point:{
-     pixelSize:10,
-     color:Cesium.Color.fromCssColorString("#4de2d0"),
-     outlineColor:Cesium.Color.WHITE,
-     outlineWidth:2
-    },
+function renderGlobePoints(){
+ [globe1,globe2].forEach(viewer=>{
+  if(!viewer)return;
+  viewer.entities.removeAll();
+  Object.entries(shares).forEach(([uid,v])=>{
+   if(!validRecord(v))return;
+   viewer.entities.add({
+    name:escapeText(v.nickname||"Cliente"),
+    position:Cesium.Cartesian3.fromDegrees(v.lng,v.lat,100),
+    point:{pixelSize:11,color:Cesium.Color.fromCssColorString("#35d9dc"),
+     outlineColor:Cesium.Color.WHITE,outlineWidth:2},
     label:{
-     text:name,
+     text:escapeText(v.nickname||"Cliente"),
      font:"13px sans-serif",
      fillColor:Cesium.Color.WHITE,
      outlineColor:Cesium.Color.BLACK,
      outlineWidth:3,
      style:Cesium.LabelStyle.FILL_AND_OUTLINE,
-     pixelOffset:new Cesium.Cartesian2(0,-18)
-    },
-    description:
-     "Precisão: ±"+accuracy+" metros<br>"+
-     "Atualização: "+new Date(updatedAt).toLocaleString("pt-BR")
+     pixelOffset:new Cesium.Cartesian2(0,-20),
+     distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,5000000)
+    }
    });
-  }
-
-  const row=document.createElement("div");
-  row.className="item";
-  const title=document.createElement("strong");
-  title.textContent=name;
-  const detail=document.createElement("div");
-  detail.className="small";
-  detail.textContent="Precisão ±"+accuracy+" m";
-  row.append(title,detail);
-  $("clientList").append(row);
-
-  const tableRow=document.createElement("div");
-  tableRow.className="item";
-  tableRow.textContent=name+" · "+lat.toFixed(5)+", "+lng.toFixed(5);
-  $("clientsTable").append(tableRow);
-
-  const device=document.createElement("div");
-  device.className="item";
-  device.textContent=name+" · dispositivo compartilhando";
-  $("devicesList").append(device);
-
-  const location=document.createElement("div");
-  location.className="item";
-  location.textContent=name+" · Latitude: "+lat.toFixed(5)+" · Longitude: "+lng.toFixed(5);
-  $("locationsList").append(location);
-
-  history.unshift({
-   name,lat,lng,accuracy,updatedAt
   });
+  viewer.scene.requestRender();
  });
-
- history=history.slice(0,30);
-
- $("statUpdate").textContent=lastUpdate
-  ?new Date(lastUpdate).toLocaleTimeString("pt-BR")
-  :"--";
-
- $("analyticsAccuracy").textContent=accuracyCount
-  ?Math.round(accuracySum/accuracyCount)+" m"
-  :"--";
-
- $("historyList").replaceChildren();
-
- history.forEach(h=>{
-  const row=document.createElement("div");
-  row.className="item";
-  row.textContent=
-   h.name+" · "+h.lat.toFixed(4)+", "+h.lng.toFixed(4)+
-   " · "+new Date(h.updatedAt).toLocaleString("pt-BR");
-  $("historyList").append(row);
- });
-
- message("notificationsList",entries.length+
-  " compartilhamento(s) atualmente ativo(s).");
-
- if(viewer && entries.length===1){
-  viewer.camera.flyTo({
-   destination:Cesium.Cartesian3.fromDegrees(
-    entries[0][1].lng,entries[0][1].lat,2500000
-   ),
-   duration:1.5
-  });
- }
 }
 
-function subscribeAdmin(){
- if(unsubscribe){
-  unsubscribe();
-  unsubscribe=null;
- }
-
- unsubscribe=onValue(
-  ref(db,"shares"),
-  snapshot=>showData(snapshot.val()),
-  error=>{
-   message("connection","Acesso ao banco bloqueado.");
-   message("adminStatus",error.message);
-  }
- );
-}
-
-function showPage(name){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
-
- $(name).classList.add("active");
- document.querySelector('[data-page="'+name+'"]').classList.add("active");
-
- $("pageTitle").textContent=
-  document.querySelector('[data-page="'+name+'"]').textContent.trim();
-}
-
+/* NAVIGATION */
 document.querySelectorAll(".nav").forEach(button=>{
- button.addEventListener("click",()=>showPage(button.dataset.page));
+ button.onclick=()=>{
+  document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  button.classList.add("active");
+  $("page-"+button.dataset.page).classList.add("active");
+  if(button.dataset.page==="global"){
+   initGlobes();
+   setTimeout(()=>globe2?.resize(),100);
+  }
+  if(button.dataset.page==="overview"){
+   initGlobes();
+   setTimeout(()=>globe1?.resize(),100);
+  }
+ };
 });
 
-$("loginEmail").onclick=async()=>{
- try{
-  await signInWithEmailAndPassword(
-   auth,$("email").value.trim(),$("password").value
-  );
- }catch(e){
-  message("authMessage","Erro no login: "+e.message);
+/* CUSTOMER LOCATION SHARING */
+function stopLocalWatch(){
+ if(watchId!==null && navigator.geolocation){
+  navigator.geolocation.clearWatch(watchId);
  }
-};
-
-$("registerEmail").onclick=async()=>{
+ watchId=null;
+ $("shareBtn").disabled=false;
+ $("stopBtn").disabled=true;
+}
+async function stopSharing(){
+ stopLocalWatch();
+ if(!currentUser)return;
  try{
-  await createUserWithEmailAndPassword(
-   auth,$("email").value.trim(),$("password").value
-  );
+  await remove(ref(db,"shares/"+currentUser.uid));
+  message("shareStatus","Compartilhamento encerrado. Seu registro atual foi removido.");
  }catch(e){
-  message("authMessage","Erro no cadastro: "+e.message);
+  message("shareStatus","O compartilhamento local parou, mas não foi possível remover o registro: "+e.message);
  }
-};
-
-$("loginGoogle").onclick=async()=>{
- try{
-  await signInWithPopup(auth,new GoogleAuthProvider());
- }catch(e){
-  message("authMessage","Erro no Google: "+e.message);
- }
-};
-
-$("logout").onclick=()=>signOut(auth);
-$("logout2").onclick=()=>signOut(auth);
-
-$("refreshData").onclick=()=>{
- if(isAdmin())subscribeAdmin();
-};
+}
+$("stopBtn").onclick=stopSharing;
 
 $("shareBtn").onclick=()=>{
- if(!currentUser || currentUser.isAnonymous===false){
-  message("visitorStatus","Entre como cliente para compartilhar.");
-  return;
- }
-
+ if(!currentUser)return;
  if(!$("consent").checked){
-  message("visitorStatus","Marque a autorização antes de continuar.");
+  message("shareStatus","Marque a autorização antes de continuar.");
   return;
  }
-
  const nickname=$("nickname").value.trim();
-
  if(!nickname){
-  message("visitorStatus","Informe seu nome de exibição.");
+  message("shareStatus","Digite um nome de exibição.");
   return;
  }
-
- if(!window.isSecureContext || !navigator.geolocation){
-  message("visitorStatus","É necessário HTTPS e suporte à localização.");
+ if(!navigator.geolocation || !window.isSecureContext){
+  message("shareStatus","A localização exige HTTPS e suporte do navegador.");
   return;
  }
-
- if(sharingWatch!==null)return;
+ if(watchId!==null)return;
 
  $("shareBtn").disabled=true;
  $("stopBtn").disabled=false;
- message("visitorStatus","Aguardando permissão do navegador...");
+ message("shareStatus","Aguardando permissão do navegador...");
 
- sharingWatch=navigator.geolocation.watchPosition(
-  async position=>{
-   try{
-    await set(ref(db,"shares/"+currentUser.uid),{
-     nickname,
-     lat:position.coords.latitude,
-     lng:position.coords.longitude,
-     accuracy:Math.round(position.coords.accuracy),
-     updatedAt:Date.now(),
-     sharing:true
-    });
-
-    message("visitorStatus","Compartilhamento ativo. Você pode parar quando quiser.");
-   }catch(e){
-    message("visitorStatus","Erro ao salvar localização: "+e.message);
-    stopWatch();
-   }
-  },
-  error=>{
-   message("visitorStatus","Localização indisponível: "+error.message);
-   stopWatch();
-  },
-  {
-   enableHighAccuracy:true,
-   maximumAge:5000,
-   timeout:20000
+ watchId=navigator.geolocation.watchPosition(async position=>{
+  if(!currentUser || watchId===null)return;
+  const record={
+   nickname:nickname.slice(0,32),
+   lat:position.coords.latitude,
+   lng:position.coords.longitude,
+   accuracy:Math.round(position.coords.accuracy),
+   updatedAt:Date.now(),
+   sharing:true
+  };
+  try{
+   await set(ref(db,"shares/"+currentUser.uid),record);
+   message("shareStatus","Compartilhamento ativo. Use Parar para encerrar.");
+  }catch(e){
+   message("shareStatus","Falha ao enviar localização: "+e.message);
+   stopLocalWatch();
   }
- );
+ },error=>{
+  const errors={
+   1:"Permissão de localização negada.",
+   2:"Localização indisponível.",
+   3:"Tempo esgotado ao obter localização."
+  };
+  message("shareStatus",errors[error.code]||error.message);
+  stopLocalWatch();
+ },{
+  enableHighAccuracy:true,
+  maximumAge:5000,
+  timeout:20000
+ });
 };
 
-$("stopBtn").onclick=stopSharing;
+/* ADMIN DATA */
+function recordHistory(data){
+ Object.entries(data||{}).forEach(([uid,v])=>{
+  if(!validRecord(v))return;
+  const key=uid+":"+v.updatedAt;
+  if(history.some(h=>h.key===key))return;
+  history.unshift({
+   key,uid,nickname:escapeText(v.nickname||"Cliente"),
+   lat:v.lat,lng:v.lng,time:Date.now()
+  });
+ });
+ history=history.slice(0,100);
+}
+function addNotification(text){
+ notifications.unshift({text,time:Date.now()});
+ notifications=notifications.slice(0,40);
+}
+function updateDashboard(){
+ const entries=Object.entries(shares).filter(([uid,v])=>validRecord(v)&&v.sharing===true);
+ const now=Date.now();
+ const valid=entries.length;
+ const recent=entries.filter(([uid,v])=>now-(v.updatedAt||0)<5*60*1000).length;
+ const accuracies=entries.map(([uid,v])=>Number(v.accuracy)).filter(n=>Number.isFinite(n)&&n>=0);
+ const average=accuracies.length?Math.round(accuracies.reduce((a,b)=>a+b,0)/accuracies.length):null;
+ $("statActive").textContent=valid;
+ $("statTotal").textContent=Object.keys(shares).length;
+ $("statLast").textContent=valid?new Date(Math.max(...entries.map(([u,v])=>v.updatedAt||0))).toLocaleTimeString("pt-BR"):"--";
+ $("dbState").textContent="Online";
+ $("deviceCount").textContent=valid;
+ $("analyticsTotal").textContent=Object.keys(shares).length;
+ $("analyticsAccuracy").textContent=average===null?"--":average+" m";
+ $("analyticsRecent").textContent=recent;
+ $("analyticsValid").textContent=valid;
+ $("analyticsSummary").textContent=valid?
+  valid+" compartilhamento(s) válido(s), "+recent+" atualizado(s) nos últimos cinco minutos.":
+  "Nenhum compartilhamento válido no momento.";
 
+ $("recentList").replaceChildren();
+ if(!valid){
+  $("recentList").textContent="Nenhum compartilhamento ativo.";
+ }else{
+  entries.slice(0,8).forEach(([uid,v])=>{
+   const row=document.createElement("div");
+   row.className="list-item";
+   const left=document.createElement("div");
+   const name=document.createElement("strong");
+   name.textContent=escapeText(v.nickname||"Cliente");
+   const detail=document.createElement("div");
+   detail.className="small";
+   detail.textContent="Precisão ±"+(v.accuracy??"?")+" m";
+   left.append(name,detail);
+   const pill=document.createElement("span");
+   pill.className="pill";
+   pill.textContent="ATIVO";
+   row.append(left,pill);
+   $("recentList").append(row);
+  });
+ }
+
+ $("clientsTable").replaceChildren();
+ $("locationsTable").replaceChildren();
+ if(!valid){
+  $("clientsTable").innerHTML='<tr><td colspan="4">Nenhum compartilhamento ativo.</td></tr>';
+  $("locationsTable").innerHTML='<tr><td colspan="5">Nenhuma localização disponível.</td></tr>';
+ }else{
+  entries.forEach(([uid,v])=>{
+   const tr=document.createElement("tr");
+   [escapeText(v.nickname||"Cliente"),uid.slice(0,10)+"…","Ativo",formatTime(v.updatedAt)]
+    .forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.append(td)});
+   $("clientsTable").append(tr);
+
+   const loc=document.createElement("tr");
+   [escapeText(v.nickname||"Cliente"),v.lat.toFixed(5),v.lng.toFixed(5),
+    (v.accuracy??"?")+" m",formatTime(v.updatedAt)]
+    .forEach(value=>{const td=document.createElement("td");td.textContent=value;loc.append(td)});
+   $("locationsTable").append(loc);
+  });
+ }
+ $("historyTable").replaceChildren();
+ if(!history.length){
+  $("historyTable").innerHTML='<tr><td colspan="4">Nenhuma atualização nesta sessão.</td></tr>';
+ }else{
+  history.forEach(h=>{
+   const tr=document.createElement("tr");
+   [formatTime(h.time),h.nickname,h.lat.toFixed(5),h.lng.toFixed(5)]
+    .forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.append(td)});
+   $("historyTable").append(tr);
+  });
+ }
+ $("notificationList").replaceChildren();
+ if(!notifications.length){
+  $("notificationList").textContent="Nenhum evento registrado nesta sessão.";
+ }else{
+  notifications.forEach(n=>{
+   const row=document.createElement("div");
+   row.className="list-item";
+   const a=document.createElement("span");a.textContent=n.text;
+   const b=document.createElement("span");b.className="small";b.textContent=formatTime(n.time);
+   row.append(a,b);$("notificationList").append(row);
+  });
+ }
+ renderGlobePoints();
+}
+function startAdminListener(){
+ if(unsubscribeShares)unsubscribeShares();
+ message("adminStatus","Conectando ao banco de dados...");
+ $("dbState").textContent="Conectando";
+ unsubscribeShares=onValue(ref(db,"shares"),snapshot=>{
+  const next=snapshot.val()||{};
+  recordHistory(next);
+  shares=next;
+  updateDashboard();
+  message("adminStatus","Dados sincronizados com o Firebase.");
+  $("dbState").textContent="Online";
+ },error=>{
+  $("dbState").textContent="Bloqueado";
+  message("adminStatus","Não foi possível ler os dados. Verifique as regras do Firebase: "+error.message);
+ });
+}
+
+/* LOCAL ASSISTANT */
+$("aiSummary").onclick=()=>{
+ const entries=Object.entries(shares).filter(([u,v])=>validRecord(v)&&v.sharing);
+ $("aiOutput").textContent=entries.length?
+  "Resumo: existem "+entries.length+" compartilhamento(s) válido(s) no banco. O painel recebeu os dados e atualizou as posições exibidas.":
+  "Não existem compartilhamentos válidos no momento.";
+};
+$("aiAccuracy").onclick=()=>{
+ const vals=Object.values(shares).filter(validRecord).map(v=>Number(v.accuracy)).filter(Number.isFinite);
+ $("aiOutput").textContent=vals.length?
+  "Precisão média informada pelos navegadores: "+Math.round(vals.reduce((a,b)=>a+b,0)/vals.length)+" metros. A precisão varia conforme o aparelho e o ambiente.":
+  "Ainda não há dados de precisão disponíveis.";
+};
+$("aiStatus").onclick=()=>{
+ $("aiOutput").textContent="Estado atual: "+Object.keys(shares).length+" registro(s) no banco. O assistente local não envia dados a um serviço externo.";
+};
+$("refreshData").onclick=()=>updateDashboard();
+
+/* AUTH STATE */
 onAuthStateChanged(auth,async user=>{
  currentUser=user;
-
- if(unsubscribe){
-  unsubscribe();
-  unsubscribe=null;
- }
-
+ if(unsubscribeShares){unsubscribeShares();unsubscribeShares=null}
  if(!user){
-  $("authScreen").classList.remove("hidden");
-  $("appScreen").classList.add("hidden");
-  $("visitorScreen").classList.add("hidden");
-  stopWatch();
+  stopLocalWatch();
+  showOnly("authScreen");
   return;
  }
-
- $("authScreen").classList.add("hidden");
-
  if(user.uid===ADMIN_UID){
-  $("appScreen").classList.remove("hidden");
-  $("visitorScreen").classList.add("hidden");
-  $("accountName").textContent=user.email||"Administrador";
-  message("securityAuth","Autenticado");
-  message("securityAdmin","UID autorizado");
-  setupGlobe();
-  subscribeAdmin();
+  showOnly("adminScreen");
+  $("securityUid").textContent="UID validado";
+  initGlobes();
+  startAdminListener();
  }else{
-  $("appScreen").classList.add("hidden");
-  $("visitorScreen").classList.remove("hidden");
-  $("accountName").textContent=user.email||"Cliente";
-  message("securityAdmin","Cliente");
+  showOnly("clientScreen");
+  $("clientEmail").textContent=user.email||"Conta conectada";
+  message("shareStatus","Compartilhamento desligado. Inicie manualmente se desejar.");
+  stopLocalWatch();
  }
 });
-
-window.addEventListener("pagehide",()=>{
- stopWatch();
+window.addEventListener("beforeunload",()=>{
+ if(watchId!==null && navigator.geolocation){
+  navigator.geolocation.clearWatch(watchId);
+ }
 });
 </script>
 </body>
