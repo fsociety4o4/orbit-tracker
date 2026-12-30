@@ -78,7 +78,6 @@ select{background:#091421;color:var(--t);border:1px solid var(--l);border-radius
   <button class="tab" data-tab="conduct">📜 Código de Conduta</button>
 </nav>
 
-<!-- ================= MAPA ================= -->
 <section class="tabpane active" id="pane-map">
   <section class="card" id="visitorBox">
     <h2>Compartilhar minha localização</h2>
@@ -102,7 +101,6 @@ select{background:#091421;color:var(--t);border:1px solid var(--l);border-radius
   </section>
 </section>
 
-<!-- ================= PAINEL ================= -->
 <section class="tabpane" id="pane-admin">
   <section class="card admin" id="adminPanel">
     <div class="admin-head">
@@ -158,7 +156,6 @@ select{background:#091421;color:var(--t);border:1px solid var(--l);border-radius
   </section>
 </section>
 
-<!-- ================= CÓDIGO DE CONDUTA ================= -->
 <section class="tabpane" id="pane-conduct">
   <section class="card conduct">
     <h2>Código de Conduta</h2>
@@ -186,7 +183,6 @@ select{background:#091421;color:var(--t);border:1px solid var(--l);border-radius
   </section>
 </section>
 </main>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -198,7 +194,280 @@ const firebaseConfig={apiKey:"AIzaSyBklNUldnoTE85l7SNe6DNSzN4Mo3mhIqc",authDomai
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
 const $=id=>document.getElementById(id);
 
-/* ---------- Mapa ---------- */
 const map=L.map('map',{zoomControl:true}).setView([-14.2,-51.9],4);
 const themes={
   dark:{url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',attr:'&copy; OpenStreetMap &copy; CARTO',maxZoom:20,subdomains:'abcd'},
+  light:{url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',attr:'&copy; OpenStreetMap &copy; CARTO',maxZoom:20,subdomains:'abcd'},
+  sat:{url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',attr:'&copy; Esri',maxZoom:19}
+};
+let tile=null;
+function setTheme(name){
+  const t=themes[name]||themes.dark;
+  if(tile)map.removeLayer(tile);
+  tile=L.tileLayer(t.url,{maxZoom:t.maxZoom,attribution:t.attr,subdomains:t.subdomains||'abc'}).addTo(map);
+  document.querySelectorAll('.theme').forEach(b=>b.classList.toggle('active',b.dataset.theme===name));
+}
+setTheme('dark');
+document.querySelectorAll('.theme').forEach(b=>b.onclick=()=>setTheme(b.dataset.theme));
+
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
+    document.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('active',p.id==='pane-'+btn.dataset.tab));
+    if(btn.dataset.tab==='map')setTimeout(()=>map.invalidateSize(),60);
+  };
+});
+
+let user=null,watch=null,sub=null;
+let markers={},circles={},trails={},history={};
+let lastData=null,paused=false;
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function log(msg){
+  const el=$('log');
+  const line=document.createElement('div');
+  line.textContent=`[${new Date().toLocaleTimeString('pt-BR')}] ${msg}`;
+  el.prepend(line);
+  while(el.children.length>40)el.lastChild.remove();
+}
+
+function stopWatch(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;$('shareBtn').disabled=false;$('stopBtn').disabled=true}
+async function stopShare(){
+  stopWatch();
+  if(user&&!user.isAnonymous){$('visitorStatus').textContent='Sessão administrativa.';return}
+  if(user)try{await remove(ref(db,'shares/'+user.uid));$('visitorStatus').textContent='Compartilhamento encerrado; posição removida.'}catch(e){$('visitorStatus').textContent='Falha ao remover: '+e.message}
+}
+$('shareBtn').onclick=()=>{
+  if(!user||!user.isAnonymous)return $('visitorStatus').textContent='Sessão de visitante ainda não está pronta.';
+  if(!$('consent').checked)return $('visitorStatus').textContent='Marque a autorização antes de continuar.';
+  const nickname=$('nickname').value.trim();
+  if(!nickname)return $('visitorStatus').textContent='Escolha um apelido.';
+  if(!window.isSecureContext||!navigator.geolocation)return $('visitorStatus').textContent='A localização exige HTTPS e suporte do navegador.';
+  if(watch!==null)return;
+  watch=navigator.geolocation.watchPosition(async p=>{
+    try{
+      await set(ref(db,'shares/'+user.uid),{nickname,lat:p.coords.latitude,lng:p.coords.longitude,accuracy:Math.round(p.coords.accuracy),updatedAt:Date.now(),sharing:true});
+      $('visitorStatus').textContent='Compartilhamento ativo. Você pode parar quando quiser.';
+    }catch(e){$('visitorStatus').textContent='Banco bloqueou a gravação: '+e.message;stopWatch()}
+  },e=>{
+    $('visitorStatus').textContent=({1:'Permissão negada.',2:'Localização indisponível.',3:'Tempo esgotado.'})[e.code]||e.message;
+    stopWatch();
+  },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+  $('shareBtn').disabled=true;$('stopBtn').disabled=false;
+  $('visitorStatus').textContent='Solicitando permissão do navegador…';
+};
+$('stopBtn').onclick=stopShare;
+function clearLayers(){
+  Object.values(markers).forEach(m=>map.removeLayer(m));
+  Object.values(circles).forEach(c=>map.removeLayer(c));
+  Object.values(trails).forEach(t=>map.removeLayer(t));
+  markers={};circles={};trails={};
+}
+
+function renderStats(entries){
+  const now=Date.now();
+  const active=entries.filter(([,v])=>now-(v.updatedAt||0)<120000).length;
+  const avg=entries.length?Math.round(entries.reduce((s,[,v])=>s+(Number(v.accuracy)||0),0)/entries.length):0;
+  const last=entries.reduce((m,[,v])=>Math.max(m,v.updatedAt||0),0);
+  const box=$('stats');box.replaceChildren();
+  const cards=[
+    ['Ativos agora',active],
+    ['Compartilhamentos',entries.length],
+    ['Precisão média',avg?avg+' m':'—'],
+    ['Última atualização',last?new Date(last).toLocaleTimeString('pt-BR'):'—']
+  ];
+  for(const [label,val] of cards){
+    const d=document.createElement('div');d.className='stat';
+    const b=document.createElement('b');b.textContent=val;
+    const s=document.createElement('span');s.textContent=label;
+    d.append(b,s);box.append(d);
+  }
+}
+
+function makeRow(uid,v){
+  const row=document.createElement('div');row.className='item person';
+  const info=document.createElement('div');
+  const name=document.createElement('div');name.className='pname';name.textContent=v.nickname||'Visitante';
+  const meta=document.createElement('div');meta.className='small';
+  meta.textContent=`±${v.accuracy??'?'} m · ${new Date(v.updatedAt||Date.now()).toLocaleTimeString('pt-BR')} · ${Number(v.lat).toFixed(5)}, ${Number(v.lng).toFixed(5)}`;
+  info.append(name,meta);
+
+  const actions=document.createElement('div');actions.className='pactions';
+
+  const bCenter=document.createElement('button');bCenter.textContent='Centralizar';
+  bCenter.onclick=()=>map.setView([v.lat,v.lng],16);
+
+  const bCopy=document.createElement('button');bCopy.textContent='Copiar';
+  bCopy.onclick=()=>{navigator.clipboard?.writeText(`${v.lat}, ${v.lng}`);log(`Coordenadas de ${v.nickname||'Visitante'} copiadas.`)};
+
+  const bMaps=document.createElement('button');bMaps.textContent='Google Maps';
+  bMaps.onclick=()=>window.open(`https://www.google.com/maps?q=${v.lat},${v.lng}`,'_blank');
+
+  const bDel=document.createElement('button');bDel.textContent='Remover';bDel.className='danger';
+  bDel.onclick=()=>{
+    if(!confirm('Remover o compartilhamento de '+(v.nickname||'Visitante')+'?'))return;
+    remove(ref(db,'shares/'+uid)).then(()=>log('Compartilhamento removido.')).catch(e=>log('Falha: '+e.message));
+  };
+
+  actions.append(bCenter,bCopy,bMaps,bDel);
+  row.append(info,actions);
+  return row;
+}
+
+function render(data){
+  const now=Date.now();
+  const all=Object.entries(data||{}).filter(([,v])=>v&&typeof v.lat==='number'&&typeof v.lng==='number');
+
+  for(const [uid,v] of all){
+    const h=history[uid]||(history[uid]=[]);
+    const last=h[h.length-1];
+    if(!last||last[0]!==v.lat||last[1]!==v.lng){h.push([v.lat,v.lng]);if(h.length>60)h.shift();}
+  }
+  for(const uid of Object.keys(history)) if(!all.some(([u])=>u===uid)) delete history[uid];
+
+  clearLayers();
+  renderStats(all);
+
+  let entries=all;
+  if($('optActive').checked) entries=entries.filter(([,v])=>now-(v.updatedAt||0)<120000);
+
+  const q=($('search').value||'').trim().toLowerCase();
+  const sortBy=$('sortBy').value;
+  let rows=entries.filter(([,v])=>!q||String(v.nickname||'').toLowerCase().includes(q));
+  rows.sort((a,b)=>{
+    if(sortBy==='name')return String(a[1].nickname||'').localeCompare(String(b[1].nickname||''));
+    if(sortBy==='accuracy')return (Number(a[1].accuracy)||1e9)-(Number(b[1].accuracy)||1e9);
+    return (b[1].updatedAt||0)-(a[1].updatedAt||0);
+  });
+
+  const list=$('people');list.replaceChildren();
+  if(!rows.length){
+    const p=document.createElement('div');p.className='item small';
+    p.textContent='Nenhum compartilhamento ativo.';list.append(p);
+  }
+
+  for(const [uid,v] of rows){
+    const ll=[v.lat,v.lng];
+    const m=L.marker(ll).addTo(map).bindPopup(`${esc(v.nickname||'Visitante')} · ±${Number(v.accuracy)||0} m`);
+    if($('optLabels').checked)m.bindTooltip(String(v.nickname||'Visitante'),{permanent:true,direction:'top',className:'lbl'});
+    markers[uid]=m;
+    if($('optAccuracy').checked&&v.accuracy)
+      circles[uid]=L.circle(ll,{radius:Number(v.accuracy)||0,color:'#4de2d0',weight:1,fillOpacity:.08}).addTo(map);
+    if($('optTrails').checked&&history[uid]&&history[uid].length>1)
+      trails[uid]=L.polyline(history[uid],{color:'#4de2d0',weight:2,opacity:.6}).addTo(map);
+    list.append(makeRow(uid,v));
+  }
+
+  if($('optFollow').checked&&entries.length){
+    const [,v]=entries.reduce((a,b)=>((b[1].updatedAt||0)>(a[1].updatedAt||0)?b:a));
+    map.setView([v.lat,v.lng],16);
+  }
+}
+
+function download(name,content,type){
+  const blob=new Blob([content],{type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportCsv(){
+  const entries=Object.entries(lastData||{}).filter(([,v])=>typeof v.lat==='number');
+  const lines=['uid,apelido,lat,lng,precisao_m,atualizado_em'];
+  for(const [uid,v] of entries)
+    lines.push([uid,`"${String(v.nickname||'').replace(/"/g,'""')}"`,v.lat,v.lng,v.accuracy??'',new Date(v.updatedAt||0).toISOString()].join(','));
+  download('orbit-tracker.csv',lines.join('\n'),'text/csv');
+  log('CSV exportado.');
+}
+function exportJson(){
+  download('orbit-tracker.json',JSON.stringify(lastData||{},null,2),'application/json');
+  log('JSON exportado.');
+}
+function exportGeo(){
+  const features=Object.entries(lastData||{}).filter(([,v])=>typeof v.lat==='number').map(([uid,v])=>({
+    type:'Feature',
+    geometry:{type:'Point',coordinates:[v.lng,v.lat]},
+    properties:{uid,nickname:v.nickname||'Visitante',accuracy:v.accuracy,updatedAt:v.updatedAt}
+  }));
+  download('orbit-tracker.geojson',JSON.stringify({type:'FeatureCollection',features},null,2),'application/geo+json');
+  log('GeoJSON exportado.');
+}
+
+$('fitAll').onclick=()=>{
+  const entries=Object.entries(lastData||{}).filter(([,v])=>typeof v.lat==='number');
+  if(!entries.length)return log('Nada para centralizar.');
+  map.fitBounds(L.latLngBounds(entries.map(([,v])=>[v.lat,v.lng])),{padding:[30,30],maxZoom:15});
+  log('Mapa centralizado em todos os compartilhamentos.');
+};
+$('resetView').onclick=()=>{map.setView([-14.2,-51.9],4);log('Mapa voltou ao Brasil.')};
+$('fullscreen').onclick=()=>{
+  const el=$('map');
+  if(document.fullscreenElement)document.exitFullscreen();
+  else el.requestFullscreen?.();
+};
+document.addEventListener('fullscreenchange',()=>setTimeout(()=>map.invalidateSize(),80));
+$('refreshBtn').onclick=()=>{if(lastData)render(lastData);log('Dados atualizados.')};
+$('copyAll').onclick=()=>{
+  const entries=Object.entries(lastData||{}).filter(([,v])=>typeof v.lat==='number');
+  if(!entries.length)return log('Nada para copiar.');
+  const txt=entries.map(([,v])=>`${v.nickname||'Visitante'}: ${v.lat}, ${v.lng}`).join('\n');
+  navigator.clipboard?.writeText(txt);
+  log('Coordenadas de todos copiadas.');
+};
+$('exportCsv').onclick=exportCsv;
+$('exportJson').onclick=exportJson;
+$('exportGeo').onclick=exportGeo;
+$('clearTrails').onclick=()=>{history={};if(lastData)render(lastData);log('Rastros limpos.')};
+$('clearAll').onclick=()=>{
+  if(!confirm('Remover TODOS os compartilhamentos ativos?'))return;
+  remove(ref(db,'shares')).then(()=>log('Todos os compartilhamentos removidos.')).catch(e=>log('Falha: '+e.message));
+};
+$('logoutBtn').onclick=()=>signOut(auth);
+$('search').oninput=()=>{if(lastData)render(lastData)};
+$('sortBy').onchange=()=>{if(lastData)render(lastData)};
+$('optTrails').onchange=()=>{if(lastData)render(lastData)};
+$('optAccuracy').onchange=()=>{if(lastData)render(lastData)};
+$('optLabels').onchange=()=>{if(lastData)render(lastData)};
+$('optActive').onchange=()=>{if(lastData)render(lastData)};
+$('optPause').onchange=e=>{
+  paused=e.target.checked;
+  if(!paused&&lastData)render(lastData);
+  log(paused?'Atualizações pausadas.':'Atualizações retomadas.');
+};
+
+$('loginBtn').onclick=async()=>{
+  try{await signInWithPopup(auth,new GoogleAuthProvider())}
+  catch(e){$('adminStatus').textContent='Falha no login: '+e.message}
+};
+
+onAuthStateChanged(auth,async u=>{
+  user=u;
+  $('authState').textContent=u?(u.isAnonymous?'Visitante conectado':'Conta Google conectada'):'Desconectado';
+  if(sub){sub();sub=null}
+  const isAdmin=!!u&&!u.isAnonymous;
+  if(isAdmin){
+    $('adminLock').classList.add('hidden');
+    $('adminBody').classList.remove('hidden');
+    $('adminBadge').textContent='Administrador';
+    $('adminBadge').className='badge ok';
+    $('adminSub').textContent='UID: '+u.uid;
+    $('visitorBox').classList.add('hidden');
+    $('adminStatus').textContent='';
+    sub=onValue(ref(db,'shares'),s=>{lastData=s.val();if(!paused)render(lastData)},
+      e=>{$('adminStatus').textContent='Leitura bloqueada pelas regras do Firebase. UID administrador: '+u.uid;log('Leitura bloqueada: '+e.message)});
+    log('Painel liberado para '+(u.email||u.uid));
+  }else{
+    $('adminLock').classList.remove('hidden');
+    $('adminBody').classList.add('hidden');
+    $('adminBadge').textContent='Bloqueado';
+    $('adminBadge').className='badge';
+    $('adminSub').textContent='Acesso restrito ao administrador';
+    $('visitorBox').classList.remove('hidden');
+    if(!u)try{await signInAnonymously(auth)}catch(e){$('visitorStatus').textContent='Ative o login anônimo no Firebase Authentication: '+e.message}
+  }
+});
+
+window.addEventListener('beforeunload',stopWatch);
+</script>
+</body>
+</html>
