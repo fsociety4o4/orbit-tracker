@@ -1,0 +1,1262 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORBIT TRACKER | Control Center</title>
+
+<link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Widgets/widgets.css">
+
+<style>
+:root{
+  --bg:#080d14;
+  --panel:#101923;
+  --panel2:#151f2b;
+  --line:#243342;
+  --text:#e8f1f8;
+  --muted:#8496a8;
+  --cyan:#35d9dc;
+  --green:#55e6a5;
+  --red:#ff6474;
+  --yellow:#f4c96b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}
+.brand{font-size:21px;font-weight:900;letter-spacing:2px}
+.brand span{color:var(--cyan)}
+.auth-screen{
+  min-height:100vh;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(circle at 50% 0,#153044 0,transparent 45%),var(--bg)
+}
+.auth-card{
+  width:min(430px,100%);padding:30px;background:var(--panel);
+  border:1px solid var(--line);border-radius:18px;
+}
+.auth-card h1{font-size:24px;margin-bottom:6px}
+.field{width:100%;padding:13px;margin:7px 0 13px;background:#09121b;
+  border:1px solid var(--line);border-radius:9px;color:white}
+.btn{
+  padding:11px 15px;border-radius:9px;border:1px solid var(--line);
+  background:#1a2937;color:var(--text);font-weight:650
+}
+.btn:hover{border-color:var(--cyan)}
+.btn.primary{background:var(--cyan);color:#061317;border-color:var(--cyan)}
+.btn.danger{background:#3a1d27;border-color:#713344;color:#ffb5bd}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.full{width:100%;margin:5px 0}
+.status{font-size:13px;color:var(--muted);min-height:20px;margin-top:12px}
+.checkline{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#b7c7d5;line-height:1.5}
+.app{min-height:100vh}
+.topbar{
+  height:68px;padding:0 22px;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--line);
+  background:#0c141e;position:sticky;top:0;z-index:20
+}
+.top-right{display:flex;align-items:center;gap:12px}
+.layout{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:calc(100vh - 68px)}
+.sidebar{
+  background:#0c141e;border-right:1px solid var(--line);
+  padding:20px 12px
+}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#63798d;padding:15px 10px 8px}
+.nav{
+  display:block;width:100%;text-align:left;padding:11px 12px;margin:3px 0;
+  color:#9fb0c0;background:transparent;border:0;border-radius:8px
+}
+.nav:hover,.nav.active{background:#172936;color:var(--cyan)}
+.main{padding:22px;min-width:0}
+.page-title{font-size:25px;margin:0 0 5px}
+.page-head{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.stat,.panel{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;padding:17px
+}
+.stat .value{font-size:27px;font-weight:800;margin-top:9px}
+.stat .caption{font-size:12px;color:var(--muted)}
+.content-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.8fr);gap:14px;margin-top:14px}
+.panel h2{font-size:16px;margin:0 0 15px}
+#globe{height:510px;width:100%;overflow:hidden;border-radius:10px;background:#07111b}
+.map-panel{padding:12px}
+.map-heading{display:flex;justify-content:space-between;align-items:center;padding:5px 5px 12px}
+.list-item{padding:13px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.list-item:last-child{border-bottom:0}
+.pill{display:inline-block;padding:4px 8px;border-radius:30px;font-size:11px;background:#17342f;color:var(--green)}
+.pill.off{background:#35242a;color:#ff9eaa}
+.pill.warn{background:#3a3020;color:var(--yellow)}
+.action-row{display:flex;gap:8px;flex-wrap:wrap}
+.section{display:none}
+.section.active{display:block}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:13px}
+.notice{padding:13px;background:#101f2a;border:1px solid #25404d;border-radius:9px;color:#a9c2d0;font-size:12px;line-height:1.6}
+.client-shell{max-width:850px;margin:35px auto;padding:0 16px}
+.client-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px;margin-bottom:15px}
+.client-card h2{margin-top:0}
+.client-status{padding:12px;border-radius:9px;background:#0b1720;margin:15px 0;font-size:13px}
+.metric-line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.map-tools{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 10px}
+.map-tools .btn{font-size:12px;padding:8px 11px}
+.camera-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px}
+.camera-card{background:#0b141e;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.camera-frame{width:100%;aspect-ratio:16/9;border:0;display:block;background:#03070b}
+.camera-meta{padding:12px}.camera-meta strong{display:block;margin-bottom:6px}
+.camera-meta .small{display:block;margin-top:4px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.geo-detail{min-width:250px;white-space:normal;line-height:1.5;color:#c4d3df;font-size:12px}
+.geo-detail b{color:#7f9bb0;font-weight:600}
+.table-wrap td{vertical-align:top}
+
+
+.client-layout{max-width:1250px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;min-height:calc(100vh - 120px)}
+.client-sidebar{align-self:start;position:sticky;top:88px;padding:14px;border:1px solid rgba(145,190,210,.16);border-radius:14px;background:rgba(8,15,23,.72);backdrop-filter:blur(18px)}
+.client-nav-caption{font-size:10px;letter-spacing:1.6px;color:#7292a4;padding:8px 9px 12px;font-weight:800}
+.client-nav{display:block;width:100%;text-align:left;padding:12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#a9bdca;margin:4px 0}
+.client-nav:hover,.client-nav.active{background:rgba(53,217,220,.10);border-color:rgba(53,217,220,.20);color:#8af4ed}
+.client-side-note{font-size:11px;line-height:1.6;color:#7891a1;padding:18px 9px 8px}
+.client-main{min-width:0}.client-tab{display:none}.client-tab.active{display:block}
+#clientMapCanvas{height:min(68vh,680px);min-height:420px;position:relative;overflow:hidden;border:1px solid rgba(145,190,210,.18);border-radius:14px;background:#07121b}
+#clientMapCanvas .cesium-viewer,#clientMapCanvas .cesium-widget,#clientMapCanvas canvas{width:100%!important;height:100%!important}
+@media(max-width:700px){.client-layout{grid-template-columns:1fr;margin:12px auto;gap:10px}.client-sidebar{position:static;display:flex;overflow:auto;gap:5px;padding:7px}.client-nav-caption,.client-side-note{display:none}.client-nav{white-space:nowrap;width:auto;margin:0}.client-main .client-card{padding:16px}}
+
+/* ORBIT glass redesign / mapa em aba exclusiva */
+:root{--glass:rgba(10,20,30,.72);--glass-line:rgba(145,190,210,.20)}
+body{background:radial-gradient(ellipse at 12% -10%,#123047 0,transparent 38%),#070c12}
+.topbar{background:rgba(7,13,20,.78);backdrop-filter:blur(18px);border-bottom:1px solid rgba(140,190,210,.16)}
+.sidebar{background:rgba(8,15,23,.82);backdrop-filter:blur(18px);border-right:1px solid rgba(140,190,210,.14)}
+.panel,.stat,.client-card,.auth-card{background:rgba(16,26,37,.78);backdrop-filter:blur(16px);border-color:rgba(145,190,210,.16);box-shadow:0 12px 34px rgba(0,0,0,.16)}
+.nav{border:1px solid transparent;transition:.18s ease}
+.nav:hover,.nav.active{background:rgba(53,217,220,.10);border-color:rgba(53,217,220,.20);color:#7cf5ed}
+.main{padding:24px}
+.map-page{margin:-24px;min-height:calc(100vh - 68px)}
+.map-canvas-wrap{height:calc(100vh - 68px);min-height:560px;position:relative;overflow:hidden;background:#07121b}
+.map-canvas{position:absolute;inset:0;width:100%;height:100%}
+.glass-panel{background:rgba(8,17,27,.76);border:1px solid rgba(173,220,235,.18);box-shadow:0 12px 36px rgba(0,0,0,.28);backdrop-filter:blur(18px);border-radius:14px}
+.map-top-overlay{position:absolute;z-index:5;left:18px;right:18px;top:16px;min-height:70px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.eyebrow{font-size:10px;letter-spacing:1.8px;color:#72cbd0;font-weight:800;margin-bottom:5px}
+.map-live-dot{font-size:10px;color:#69e6aa;margin-left:12px;letter-spacing:1px}
+.map-search{display:flex;gap:8px;width:min(520px,55%)}
+.map-search input{flex:1;min-width:0;background:rgba(5,13,21,.82);border:1px solid rgba(150,195,210,.22);border-radius:9px;color:#edf7fb;padding:11px 13px;outline:none}
+.map-search input:focus{border-color:var(--cyan)}
+.map-control-rail{position:absolute;z-index:5;left:18px;top:104px;width:228px;padding:15px}
+.rail-heading{font-size:10px;letter-spacing:1.6px;color:#7d9bad;font-weight:800;margin:4px 0 10px}
+.map-style,.rail-action{display:block;width:100%;text-align:left;border:1px solid transparent;border-radius:8px;background:rgba(255,255,255,.035);color:#c7d7e2;padding:10px;margin:5px 0;font-size:12px}
+.map-style:hover,.map-style.selected,.rail-action:hover{background:rgba(53,217,220,.11);border-color:rgba(53,217,220,.23);color:#8df8ef}
+.rail-separator{height:1px;background:rgba(160,200,220,.14);margin:14px 0}
+.map-legend{font-size:11px;color:#b5c7d2;display:flex;align-items:center;gap:8px}
+.legend-dot{width:8px;height:8px;background:#35d9dc;border-radius:50%;box-shadow:0 0 12px #35d9dc}
+.rail-note{font-size:10px;line-height:1.5;color:#7891a1;margin:12px 0 2px}
+.map-bottom-status{position:absolute;z-index:5;bottom:14px;left:18px;right:18px;padding:9px 13px;display:flex;justify-content:space-between;gap:12px;color:#a8bbc8;font-size:10px}
+.dashboard-welcome{min-height:230px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.dashboard-welcome h2{font-size:25px;margin:4px 0 8px}
+.dashboard-welcome p{max-width:620px;line-height:1.7}
+.public-camera-directories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.directory-card{display:flex;flex-direction:column;gap:5px;text-decoration:none;color:#e8f4fa;background:rgba(24,42,56,.68);border:1px solid rgba(145,190,210,.18);border-radius:10px;padding:13px;transition:.18s}
+.directory-card:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.directory-card span{font-size:11px;color:#8da5b5}
+#page-map.active{display:block}
+@media(max-width:700px){
+ .main{padding:14px}.map-page{margin:-14px;min-height:calc(100vh - 68px)}
+ .map-canvas-wrap{height:calc(100vh - 120px);min-height:520px}
+ .map-top-overlay{left:8px;right:8px;top:8px;align-items:stretch;flex-direction:column}
+ .map-search{width:100%}.map-control-rail{left:8px;top:124px;width:190px;padding:10px}
+ .map-bottom-status{left:8px;right:8px;bottom:8px;flex-direction:column}
+ .public-camera-directories{grid-template-columns:1fr}
+}
+
+@media(max-width:950px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .content-grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .layout{grid-template-columns:1fr}
+ .sidebar{display:flex;overflow:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}
+ .nav-label{display:none}
+ .nav{white-space:nowrap;width:auto;margin:0 3px}
+ .main{padding:14px}
+ .topbar{padding:0 13px}
+ .top-right .small{display:none}
+ #globe{height:390px}
+ .grid{gap:8px}
+ .stat{padding:12px}
+ .stat .value{font-size:22px}
+ .page-head{align-items:flex-start;flex-direction:column}
+ .form-grid{grid-template-columns:1fr}
+ .camera-grid{grid-template-columns:1fr}
+}
+
+
+/* ORBIT // HOLOGRAPHIC OPERATIONS INTERFACE */
+:root{
+ --orbit-cyan:#76e8f4;--orbit-blue:#5b9fff;--orbit-white:#eaf4ff;
+ --orbit-muted:#8296ae;--orbit-glass:rgba(8,15,29,.60);--orbit-edge:rgba(154,198,255,.24);
+}
+html,body{min-height:100%;background:#050914;color:var(--orbit-white)}
+.orbit-topbar{
+ position:fixed;inset:0 0 auto;height:78px;z-index:40;padding:0 28px 0 26px;
+ background:linear-gradient(180deg,rgba(3,7,16,.92),rgba(5,10,22,.55) 72%,transparent);
+ border:0;backdrop-filter:blur(12px);display:flex;justify-content:space-between;gap:20px;
+}
+.brand-wrap{display:flex;align-items:center;gap:13px;min-width:245px}
+.brand-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(139,205,255,.65);color:#eaf8ff;font-size:23px;font-weight:300;transform:rotate(45deg);box-shadow:0 0 22px rgba(58,159,255,.2);text-shadow:0 0 14px #8bdfff}
+.brand-mark::first-letter{transform:rotate(-45deg)}
+.brand-wrap .brand{font-size:18px;letter-spacing:3px;color:#f1f7ff;line-height:1.1}
+.brand-wrap .brand span{color:#8de7f3}
+.brand-sub{font-size:8px;color:#7e91ac;letter-spacing:2.1px;margin-top:5px}
+.top-meta{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
+.top-meta-kicker{font-size:10px;letter-spacing:3px;color:#dce8f9}
+.top-meta-line{font-size:9px;letter-spacing:1.7px;color:#7388a5}
+.top-meta-line i{display:inline-block;width:4px;height:4px;border-radius:50%;background:#72efff;margin:0 8px 2px;box-shadow:0 0 9px #72efff}
+.top-right{gap:14px}.admin-tag{font-size:9px;letter-spacing:1.4px;color:#8cd6e7;padding:9px 12px;border:1px solid rgba(120,205,243,.25);background:rgba(24,67,95,.2);border-radius:4px;white-space:nowrap}
+.admin-tag i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#69e6a5;box-shadow:0 0 10px #69e6a5;margin-right:7px}
+.top-logout{font-size:9px;letter-spacing:1.3px;background:rgba(7,15,29,.55);border-color:rgba(151,194,240,.24);border-radius:4px;padding:9px 13px;color:#b9cce2}
+.orbit-layout{display:block;min-height:100vh}
+.orbit-sidebar{
+ position:fixed;z-index:35;left:17px;top:91px;bottom:82px;width:78px;padding:12px 8px;
+ overflow-y:auto;overflow-x:hidden;border:1px solid rgba(150,198,255,.22);border-radius:15px;
+ background:linear-gradient(180deg,rgba(10,23,44,.78),rgba(5,13,27,.67));
+ box-shadow:0 10px 40px rgba(0,0,0,.32),inset 0 0 20px rgba(82,159,255,.035);backdrop-filter:blur(17px);
+ scrollbar-width:none;display:flex;flex-direction:column;align-items:center;gap:5px;
+}
+.orbit-sidebar::-webkit-scrollbar{display:none}
+.orbit-sidebar .nav-label{font-size:7px;letter-spacing:1.1px;color:#6883a5;padding:10px 0 3px;text-align:center;width:100%;white-space:nowrap}
+.orbit-sidebar .nav{
+ width:100%;min-height:53px;margin:0;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ border:1px solid transparent;border-radius:9px;color:#91a7c1;background:transparent;text-align:center;transition:.2s;
+}
+.orbit-sidebar .nav-icon{width:28px;height:28px;display:grid;place-items:center;font-size:20px;line-height:1;color:#b8d6f5}
+.orbit-sidebar .nav-caption{font-size:8px;letter-spacing:.4px;color:#91a5be;white-space:nowrap}
+.orbit-sidebar .nav:hover,.orbit-sidebar .nav.active{
+ background:linear-gradient(135deg,rgba(49,116,190,.24),rgba(63,207,224,.09));border-color:rgba(124,202,255,.45);
+ color:#effaff;box-shadow:inset 0 0 18px rgba(65,157,255,.12),0 0 17px rgba(62,154,255,.1)
+}
+.orbit-sidebar .nav.active .nav-icon{color:#a9f2ff;text-shadow:0 0 12px rgba(93,211,255,.8)}
+.orbit-sidebar .nav.active .nav-caption{color:#dffaff}
+.orbit-main{padding:0!important;margin:0;min-width:0;position:relative;z-index:2}
+#page-map.active{display:block;position:fixed!important;inset:0;z-index:2;margin:0!important;padding:0!important}
+.map-canvas-wrap{position:absolute;inset:0;width:100%;height:100vh;min-height:100vh;border-radius:0;background:#050b19;overflow:hidden}
+.map-canvas{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.77) contrast(1.14) saturate(.72)}
+.map-canvas .cesium-viewer,.map-canvas .cesium-widget,.map-canvas canvas{width:100%!important;height:100%!important}
+.cesium-viewer-toolbar,.cesium-viewer-animationContainer,.cesium-viewer-timelineContainer,.cesium-viewer-fullscreenContainer{display:none!important}
+.cesium-viewer-bottom{opacity:.42;transform:scale(.78);transform-origin:bottom right}
+.map-atmosphere{position:absolute;inset:0;z-index:2;pointer-events:none;background:
+ radial-gradient(ellipse at 52% 46%,transparent 24%,rgba(3,8,20,.12) 58%,rgba(2,6,16,.72) 100%),
+ linear-gradient(90deg,rgba(3,8,19,.23),transparent 24%,transparent 76%,rgba(3,8,19,.23));}
+.glass-panel{background:linear-gradient(135deg,rgba(9,21,40,.78),rgba(7,15,31,.58));border:1px solid rgba(151,200,255,.24);border-radius:7px;box-shadow:0 10px 34px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.035);backdrop-filter:blur(16px)}
+.map-top-overlay{left:116px;right:300px;top:91px;min-height:68px;padding:11px 16px;z-index:8;border-radius:7px;background:linear-gradient(90deg,rgba(8,19,39,.82),rgba(8,18,34,.46));}
+.map-heading-copy{min-width:190px}.map-heading-copy strong{font-size:13px;letter-spacing:2.1px;color:#f0f7ff}.eyebrow{font-size:8px;letter-spacing:2.3px;color:#7db8dc;font-weight:800;margin-bottom:6px}
+.map-live-dot{font-size:8px;color:#7ce4c3;margin-left:10px;letter-spacing:1.2px}
+.map-search{width:min(490px,56%);gap:0;position:relative}.search-symbol{position:absolute;left:13px;top:7px;color:#92c4e8;font-size:23px;z-index:1;line-height:1}
+.map-search input{height:38px;padding:9px 13px 9px 42px;background:rgba(2,9,21,.72);border:1px solid rgba(121,177,227,.25);border-radius:4px 0 0 4px;color:#edf7ff;font-size:11px;letter-spacing:.3px}
+.map-search input::placeholder{color:#758ba7}.map-search .btn{height:38px;padding:0 14px;border-radius:0 4px 4px 0;font-size:9px;letter-spacing:1px;background:linear-gradient(120deg,#236fa0,#35a9bb);border-color:#4eb5cf;color:#f4fcff}
+.map-right-stack{position:absolute;z-index:8;right:18px;top:91px;bottom:92px;width:252px;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.map-right-stack>*{pointer-events:auto}
+.map-control-rail,.map-live-panel{position:relative;inset:auto;width:100%;padding:14px;border-radius:7px}
+.rail-title-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.rail-heading{font-size:11px;letter-spacing:1.5px;color:#d5e7fa;margin:0;font-weight:700}
+.panel-signal{font-size:10px;color:#7bc9ec;border:1px solid rgba(115,198,243,.22);padding:4px 6px;border-radius:3px}.panel-signal.pulse{color:#6fe6b3;border:0;text-shadow:0 0 10px #6fe6b3}
+.map-style,.rail-action{padding:10px 9px;margin:5px 0;border-radius:4px;font-size:10px;letter-spacing:.3px;background:rgba(17,39,66,.35);border:1px solid rgba(125,176,226,.12);color:#b8cce1}
+.map-style span,.rail-action span{display:inline-block;width:21px;color:#7fdcf4;font-size:14px}
+.map-style:hover,.map-style.selected,.map-style.primary,.rail-action:hover{background:linear-gradient(90deg,rgba(38,112,161,.35),rgba(36,91,137,.15));border-color:rgba(104,201,241,.42);color:#e9faff}
+.rail-separator{height:1px;background:linear-gradient(90deg,rgba(118,192,241,.3),transparent);margin:12px 0}
+.rail-note{font-size:9px;line-height:1.6;color:#7189a5;margin:11px 0 0}
+.map-live-panel{flex:1;min-height:190px;overflow:hidden}.map-live-total{display:flex;align-items:baseline;gap:8px;padding:1px 0 11px;border-bottom:1px solid rgba(133,179,225,.13)}
+.map-live-total strong{font-size:30px;font-weight:500;color:#f1f9ff;text-shadow:0 0 15px rgba(99,196,255,.28)}.map-live-total span{font-size:8px;letter-spacing:1.7px;color:#72cba8}
+.map-live-list{overflow:auto;max-height:calc(100% - 100px)}.map-live-empty{font-size:10px;line-height:1.6;color:#8296ad;padding:12px 0}
+.map-live-row{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid rgba(133,179,225,.10)}.map-live-row .legend-dot{width:6px;height:6px;flex:none}.map-live-info{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.map-live-info strong{font-size:10px;color:#d6e8f8;font-weight:600;overflow:hidden;text-overflow:ellipsis}.map-live-info small{font-size:8px;color:#7d93ac}.map-live-state{font-size:7px;letter-spacing:.8px;color:#6fe2b1}
+.map-open-module{width:100%;border:0;background:transparent;color:#87cde9;text-align:left;font-size:8px;letter-spacing:1.2px;padding:12px 0 0;cursor:pointer}.map-open-module span{float:right;font-size:13px}
+.map-quickbar{position:absolute;z-index:9;left:50%;bottom:35px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:50px;background:rgba(6,14,28,.75);border-color:rgba(161,206,255,.22)}
+.quick-action{width:66px;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;border-radius:50%;background:transparent;color:#b2c8e0;cursor:pointer;transition:.2s}
+.quick-action span{width:37px;height:37px;display:grid;place-items:center;border:1px solid rgba(170,208,244,.36);border-radius:50%;font-size:20px;color:#d8edff;background:rgba(255,255,255,.025)}
+.quick-action small{font-size:7px;letter-spacing:1px;color:#8299b5;white-space:nowrap}.quick-action:hover,.quick-action.active{color:#fff}.quick-action:hover span,.quick-action.active span{border-color:#71d7f4;box-shadow:0 0 16px rgba(86,192,255,.26);color:#a9f4ff;background:rgba(71,160,212,.12)}.quick-action.active small{color:#b6eaff}
+.map-bottom-status{position:absolute;z-index:8;left:116px;right:300px;bottom:12px;padding:0;display:flex;justify-content:space-between;gap:10px;color:#7086a1;font-size:8px;letter-spacing:1.2px;pointer-events:none}
+.map-bottom-status #mapStatus{color:#a4c6de}.status-pip{display:inline-block;width:5px;height:5px;border-radius:50%;background:#6fe0b0;box-shadow:0 0 8px #6fe0b0;margin:0 7px 1px 0}
+.map-coordinate-label{position:absolute;z-index:7;left:116px;bottom:36px;font-size:7px;letter-spacing:2px;color:rgba(172,204,235,.35);pointer-events:none}.map-coordinate-label span{color:#68cde7;margin:0 5px}
+.section:not(#page-map).active{display:block;position:relative;z-index:4;min-height:100vh;padding:103px 30px 30px 120px;background:radial-gradient(ellipse at 70% 0,rgba(24,69,110,.21),transparent 45%),linear-gradient(135deg,#08101f,#060a14 70%);}
+.section:not(#page-map).active .page-title{font-size:23px;letter-spacing:.8px;color:#e7f3ff}.section:not(#page-map).active .panel,.section:not(#page-map).active .stat{border-radius:7px;background:rgba(12,25,44,.78);border-color:rgba(138,184,231,.17)}
+.section:not(#page-map).active .btn{border-radius:4px}
+@media(max-width:900px){.top-meta{display:none}.map-top-overlay{right:288px}.map-right-stack{width:235px}.map-bottom-status{right:286px}}
+@media(max-width:700px){
+ .orbit-topbar{height:64px;padding:0 12px}.brand-wrap{min-width:0;gap:9px}.brand-mark{width:29px;height:29px;font-size:17px}.brand-wrap .brand{font-size:14px;letter-spacing:1.8px}.brand-sub{font-size:6px;letter-spacing:1.2px}.admin-tag{display:none}.top-logout{padding:8px;font-size:8px}
+ .orbit-sidebar{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:65px;padding:5px 7px;display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-radius:12px;gap:3px}
+ .orbit-sidebar .nav-label{display:none}.orbit-sidebar .nav{flex:none;width:57px;min-width:57px;height:52px;min-height:52px}.orbit-sidebar .nav-icon{width:24px;height:25px;font-size:17px}.orbit-sidebar .nav-caption{font-size:7px}
+ #page-map.active{inset:0}.map-top-overlay{left:8px;right:8px;top:73px;min-height:58px;padding:8px;gap:8px}.map-heading-copy{min-width:108px}.map-heading-copy strong{font-size:10px}.map-heading-copy .map-live-dot{display:none}.map-search{width:55%;}.map-search input{font-size:9px;padding-left:30px}.search-symbol{left:8px;font-size:18px}.map-search .btn{padding:0 7px;font-size:7px}
+ .map-right-stack{right:8px;top:143px;bottom:154px;width:178px;gap:7px}.map-control-rail,.map-live-panel{padding:9px}.map-style,.rail-action{font-size:8px;padding:8px 6px}.rail-heading{font-size:9px}.rail-note{font-size:7px}.map-live-total strong{font-size:22px}.map-live-row{gap:5px;padding:8px 0}.map-live-info strong{font-size:8px}.map-live-info small,.map-live-state{font-size:6px}
+ .map-quickbar{left:8px;right:8px;bottom:82px;transform:none;justify-content:space-around;gap:0;padding:5px 4px;border-radius:13px}.quick-action{width:48px;height:52px;gap:3px}.quick-action span{width:28px;height:28px;font-size:15px}.quick-action small{font-size:6px}
+ .map-bottom-status{left:10px;right:10px;bottom:151px;font-size:6px;letter-spacing:.5px}.map-coordinate-label{display:none}
+ .section:not(#page-map).active{padding:80px 12px 90px;}.section:not(#page-map).active .page-head{gap:10px}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<section id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="brand">ORB<span>I</span>T TRACKER</div>
+    <p class="small">SECURE LOCATION PLATFORM</p>
+    <h1>Acesse sua conta</h1>
+    <p class="muted">Entre para acessar seu portal de localização.</p>
+
+    <label class="small">E-mail</label>
+    <input id="email" class="field" type="email" autocomplete="email" placeholder="seu@email.com">
+
+    <label class="small">Senha</label>
+    <input id="password" class="field" type="password" autocomplete="current-password" placeholder="Sua senha">
+
+    <button id="loginEmail" class="btn primary full">Entrar com e-mail</button>
+    <button id="registerEmail" class="btn full">Criar conta</button>
+    <button id="loginGoogle" class="btn full">Continuar com Google</button>
+
+    <div id="authStatus" class="status"></div>
+    <div class="notice">O compartilhamento de localização é opcional. Nenhuma localização é enviada antes da autorização do usuário.</div>
+  </div>
+</section>
+
+<!-- CUSTOMER PORTAL -->
+<section id="clientScreen" class="hidden">
+  <header class="topbar">
+    <div class="brand">ORB<span>I</span>T TRACKER</div>
+    <div class="top-right">
+      <span class="small" id="clientEmail"></span>
+      <button class="btn" id="clientLogout">Sair</button>
+    </div>
+  </header>
+
+  <main class="client-layout">
+    <aside class="client-sidebar">
+      <div class="client-nav-caption">SEU ESPAÇO</div>
+      <button class="client-nav active" data-client-page="location">⌖ Minha localização</button>
+      <button class="client-nav" data-client-page="map">◎ Mapa</button>
+      <button class="client-nav" data-client-page="cameras">▣ Câmeras</button>
+      <button class="client-nav" data-client-page="privacy">⬡ Privacidade</button>
+      <div class="client-side-note">Você controla seus compartilhamentos e acessa apenas transmissões públicas.</div>
+    </aside>
+    <div class="client-main">
+      <section id="client-page-location" class="client-tab active">
+    <div class="client-card">
+      <div class="small">CUSTOMER PORTAL</div>
+      <h1>Compartilhamento de localização</h1>
+      <p class="muted">Você controla quando sua localização é compartilhada.</p>
+
+      <label class="small">Nome de exibição</label>
+      <input id="nickname" class="field" maxlength="32" placeholder="Digite seu nome ou apelido">
+
+      <label class="checkline">
+        <input id="consent" type="checkbox">
+        <span>Autorizo o compartilhamento da minha localização com o administrador do ORBIT TRACKER enquanto o compartilhamento estiver ativo. Entendo que posso interromper a qualquer momento.</span>
+      </label>
+      <label class="checkline" style="margin-top:13px">
+        <input id="allowAddressLookup" type="checkbox">
+        <span>Também autorizo uma consulta manual para mostrar rua, bairro, cidade, estado e país aproximados da posição compartilhada. Essa consulta não acontece automaticamente.</span>
+      </label>
+
+      <div class="action-row" style="margin-top:18px">
+        <button id="shareBtn" class="btn primary">Iniciar compartilhamento</button>
+        <button id="stopBtn" class="btn danger" disabled>Parar compartilhamento</button>
+      </div>
+
+      <div id="shareStatus" class="client-status">Compartilhamento desligado.</div>
+    </div>
+
+      </section>
+      <section id="client-page-map" class="client-tab">
+        <div class="client-card">
+          <div class="small">ORBIT / MAPA PÚBLICO</div>
+          <h1>Mapa global</h1>
+          <p class="muted">Explore o mapa, alterne entre satélite e ruas e pesquise lugares. Este mapa não mostra a localização de outras pessoas.</p>
+          <div class="map-tools">
+            <button class="btn primary" id="clientMapHybrid">Satélite + nomes</button>
+            <button class="btn" id="clientMapStreets">Ruas e vias</button>
+            <button class="btn" id="clientMapHome">Visão global</button>
+          </div>
+          <div class="map-tools">
+            <input id="clientMapSearchInput" class="field" style="flex:1;min-width:180px" placeholder="Pesquisar cidade, país ou endereço">
+            <button class="btn" id="clientMapSearchBtn">Pesquisar</button>
+          </div>
+          <div id="clientMapCanvas" aria-label="Mapa global"></div>
+          <p class="small" id="clientMapStatus" style="margin-top:10px">Mapa pronto para navegação.</p>
+        </div>
+      </section>
+      <section id="client-page-cameras" class="client-tab">
+    <div class="client-card" id="clientCamerasPanel">
+      <div class="small">PUBLIC WORLD CAMERAS</div>
+      <h2>Câmeras públicas pelo mundo</h2>
+      <p class="muted">Veja transmissões que seus operadores disponibilizam publicamente e permitem incorporar. A lista é alimentada pelo administrador; não exibimos câmeras privadas ou feeds sem autorização.</p>
+      <div class="form-grid">
+        <input id="cameraSearch" class="field" placeholder="Pesquisar cidade, país ou câmera">
+        <select id="cameraContinent" class="field"><option value="">Todos os continentes</option><option>África</option><option>Ásia</option><option>Europa</option><option>América do Norte</option><option>América do Sul</option><option>Oceania</option><option>Antártida</option></select>
+      </div>
+      <div id="cameraGallery" class="camera-grid"><div class="empty">Carregando câmeras públicas...</div></div>
+      <div class="public-camera-directories">
+        <div class="eyebrow">EXPLORAR OUTRAS TRANSMISSÕES PÚBLICAS</div>
+        <a class="directory-card" href="https://www.windy.com/webcams" target="_blank" rel="noopener"><b>Windy Webcams</b><span>Mapa de webcams públicas por região ↗</span></a>
+        <a class="directory-card" href="https://www.skylinewebcams.com/en/live-cams-category/live-web-cams.html" target="_blank" rel="noopener"><b>SkylineWebcams</b><span>Câmeras públicas de cidades e pontos turísticos ↗</span></a>
+        <a class="directory-card" href="https://www.earthcam.com/" target="_blank" rel="noopener"><b>EarthCam</b><span>Webcams públicas de diversos países ↗</span></a>
+        <a class="directory-card" href="https://explore.org/livecams" target="_blank" rel="noopener"><b>Explore.org</b><span>Transmissões públicas de natureza e animais ↗</span></a>
+      </div>
+      <p class="small" style="margin-top:12px">O ORBIT reúne transmissões públicas que permitem incorporação e também direciona para catálogos externos. Não existe um catálogo universal de todas as câmeras do mundo; câmeras privadas, feeds protegidos ou sem autorização não são acessados.</p>
+    </div>
+
+      </section>
+      <section id="client-page-privacy" class="client-tab">
+    <div class="client-card">
+      <h2>Privacidade e segurança</h2>
+      <div class="metric-line"><span>Compartilhamento automático</span><strong>Desativado</strong></div>
+      <div class="metric-line"><span>Controle de autorização</span><strong>Você</strong></div>
+      <div class="metric-line"><span>Destino dos dados</span><strong>Administrador</strong></div>
+      <p class="small">Quando você parar, o sistema interrompe a leitura de localização e solicita a remoção do seu registro atual. A consulta de rua e bairro é opcional, manual e só fica disponível se você autorizar separadamente.</p>
+    </div>
+      </section>
+    </div>
+  </main>
+</section>
+
+<!-- ADMIN PORTAL -->
+<section id="adminScreen" class="app hidden">
+  <header class="topbar orbit-topbar">
+    <div class="brand-wrap">
+      <div class="brand-mark">O</div>
+      <div><div class="brand">ORBIT<span> TRACKER</span></div><div class="brand-sub">GLOBAL LOCATION INTELLIGENCE</div></div>
+    </div>
+    <div class="top-meta"><span class="top-meta-kicker">CENTRAL DE OPERAÇÕES</span><span class="top-meta-line">MAPA GLOBAL <i></i> MONITORAMENTO AUTORIZADO</span></div>
+    <div class="top-right">
+      <span class="admin-tag"><i></i> ADMINISTRADOR CONECTADO</span>
+      <button id="adminLogout" class="btn top-logout">SAIR ⟶</button>
+    </div>
+  </header>
+
+  <div class="layout orbit-layout">
+    <aside class="sidebar orbit-sidebar" aria-label="Navegação principal">
+      <div class="nav-label">NAVEGAÇÃO</div>
+      <button class="nav active" data-page="map" title="Mapa"><span class="nav-icon">⌖</span><span class="nav-caption">Mapa</span></button>
+      <button class="nav" data-page="overview" title="Painel"><span class="nav-icon">▦</span><span class="nav-caption">Painel</span></button>
+      <div class="nav-label">GESTÃO</div>
+      <button class="nav" data-page="clients" title="Clientes"><span class="nav-icon">♙</span><span class="nav-caption">Clientes</span></button>
+      <button class="nav" data-page="devices" title="Dispositivos"><span class="nav-icon">▣</span><span class="nav-caption">Dispositivos</span></button>
+      <button class="nav" data-page="locations" title="Localizações"><span class="nav-icon">⌁</span><span class="nav-caption">Locais</span></button>
+      <button class="nav" data-page="cameras" title="Câmeras públicas"><span class="nav-icon">◉</span><span class="nav-caption">Câmeras</span></button>
+      <div class="nav-label">ANÁLISE</div>
+      <button class="nav" data-page="analytics" title="Análises"><span class="nav-icon">▥</span><span class="nav-caption">Análises</span></button>
+      <button class="nav" data-page="history" title="Histórico"><span class="nav-icon">◷</span><span class="nav-caption">Histórico</span></button>
+      <button class="nav" data-page="notifications" title="Notificações"><span class="nav-icon">♧</span><span class="nav-caption">Avisos</span></button>
+      <button class="nav" data-page="assistant" title="ORBIT AI"><span class="nav-icon">✧</span><span class="nav-caption">ORBIT AI</span></button>
+      <div class="nav-label">SISTEMA</div>
+      <button class="nav" data-page="security" title="Segurança"><span class="nav-icon">⬡</span><span class="nav-caption">Segurança</span></button>
+      <button class="nav" data-page="settings" title="Configurações"><span class="nav-icon">⚙</span><span class="nav-caption">Ajustes</span></button>
+    </aside>
+
+    <main class="main orbit-main">
+      <!-- OVERVIEW -->
+      <section id="page-overview" class="section active">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Central de controle</h1>
+            <div class="muted small">Resumo dos compartilhamentos autorizados.</div>
+          </div>
+          <span class="pill">SISTEMA CONECTADO</span>
+        </div>
+
+        <div class="grid">
+          <div class="stat"><div class="caption">Compartilhamentos ativos</div><div class="value" id="statActive">0</div></div>
+          <div class="stat"><div class="caption">Registros recebidos</div><div class="value" id="statTotal">0</div></div>
+          <div class="stat"><div class="caption">Última atualização</div><div class="value" id="statLast">--</div></div>
+          <div class="stat"><div class="caption">Estado do banco</div><div class="value" style="font-size:19px" id="dbState">Conectando</div></div>
+        </div>
+
+        <div class="content-grid">
+          <div class="panel dashboard-welcome">
+            <div class="eyebrow">ORBIT / LIVE OPERATIONS</div>
+            <h2>Monitoramento em tempo real</h2>
+            <p class="muted">O mapa agora tem uma aba exclusiva em tela ampla. Use a navegação lateral para abrir o mapa, consultar clientes, analisar dados e acessar câmeras públicas.</p>
+            <button class="btn primary" id="openMapFromDashboard">Abrir mapa global</button>
+          </div>
+          <div class="panel">
+            <h2>Atividade recente</h2>
+            <div id="recentList" class="empty">Aguardando dados autorizados.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FULL SCREEN MAP -->
+      <section id="page-map" class="section map-page active">
+        <div class="map-canvas-wrap">
+          <div id="globeLarge" class="map-canvas"></div>
+          <div class="map-atmosphere"></div>
+          <div class="map-top-overlay glass-panel">
+            <div class="map-heading-copy"><div class="eyebrow">ORBIT / GLOBAL GRID</div><strong>VISÃO PLANETÁRIA</strong><span class="map-live-dot">● SISTEMA ATIVO</span></div>
+            <div class="map-search"><span class="search-symbol">⌕</span><input id="mapSearchInput" placeholder="Pesquisar cidade, rua, bairro ou país"><button id="mapSearchBtn" class="btn primary">LOCALIZAR</button></div>
+          </div>
+          <div class="map-right-stack">
+            <aside class="map-control-rail glass-panel">
+              <div class="rail-title-row"><div><div class="eyebrow">MAP LAYERS</div><div class="rail-heading">Camadas do mapa</div></div><span class="panel-signal">01</span></div>
+              <button class="map-style selected" data-target="globeLarge" data-style="hybrid"><span>◉</span> Satélite + nomes</button>
+              <button class="map-style" data-target="globeLarge" data-style="streets"><span>▤</span> Ruas e vias</button>
+              <div class="rail-separator"></div>
+              <div class="rail-heading">VISUALIZAÇÃO</div>
+              <button id="mapZoomHome" class="rail-action"><span>⌂</span> Visão global</button>
+              <button id="mapToggleLabels" class="rail-action"><span>Aa</span> Nomes geográficos</button>
+              <p class="rail-note">A disponibilidade de ruas e nomes depende da cobertura cartográfica e do nível de zoom.</p>
+            </aside>
+            <aside class="map-live-panel glass-panel">
+              <div class="rail-title-row"><div><div class="eyebrow">LIVE MONITORING</div><div class="rail-heading">Compartilhamentos</div></div><span class="panel-signal pulse">●</span></div>
+              <div class="map-live-total"><strong id="mapActiveCount">0</strong><span>ATIVOS</span></div>
+              <div id="mapLiveList" class="map-live-list"><div class="map-live-empty">Aguardando compartilhamentos autorizados.</div></div>
+              <button class="map-open-module" data-open-page="clients">ABRIR MONITORAMENTO <span>↗</span></button>
+            </aside>
+          </div>
+          <div class="map-quickbar glass-panel" aria-label="Atalhos do mapa">
+            <button class="quick-action active" id="mapQuickLayers" title="Camadas"><span>◫</span><small>CAMADAS</small></button>
+            <button class="quick-action" id="mapQuickHome" title="Visão global"><span>⌖</span><small>GLOBAL</small></button>
+            <button class="quick-action" id="mapQuickLabels" title="Nomes geográficos"><span>⌗</span><small>RÓTULOS</small></button>
+            <button class="quick-action" data-open-page="clients" title="Clientes"><span>♙</span><small>CLIENTES</small></button>
+            <button class="quick-action" data-open-page="cameras" title="Câmeras públicas"><span>◉</span><small>CÂMERAS</small></button>
+            <button class="quick-action" data-open-page="settings" title="Configurações"><span>⚙</span><small>SISTEMA</small></button>
+          </div>
+          <div class="map-bottom-status"><span id="mapStatus"><i class="status-pip"></i> Mapa pronto para navegação</span><span>BASE CARTOGRÁFICA · ESRI / OPENSTREETMAP</span></div>
+          <div class="map-coordinate-label">ORBIT TRACKER <span>·</span> GLOBAL INTELLIGENCE GRID</div>
+        </div>
+      </section>
+
+      <!-- CLIENTS -->
+      <section id="page-clients" class="section">
+        <h1 class="page-title">Clientes</h1>
+        <p class="muted small">Contas que possuem compartilhamento ativo no momento.</p>
+        <div class="panel table-wrap">
+          <table><thead><tr><th>Nome</th><th>Identificador</th><th>Status</th><th>Atualização</th></tr></thead>
+          <tbody id="clientsTable"><tr><td colspan="4">Nenhum registro.</td></tr></tbody></table>
+        </div>
+      </section>
+
+      <!-- DEVICES -->
+      <section id="page-devices" class="section">
+        <h1 class="page-title">Dispositivos</h1>
+        <p class="muted">O sistema não coleta inventário de aparelhos nem identifica dispositivos sem autorização.</p>
+        <div class="panel">
+          <h2>Dados disponíveis</h2>
+          <div class="metric-line"><span>Dispositivos com compartilhamento ativo</span><strong id="deviceCount">0</strong></div>
+          <div class="metric-line"><span>Identificação de hardware</span><strong>Não coletada</strong></div>
+          <div class="metric-line"><span>Dados do navegador</span><strong>Não armazenados</strong></div>
+        </div>
+      </section>
+
+      <!-- LOCATIONS -->
+      <section id="page-locations" class="section">
+        <h1 class="page-title">Localizações</h1>
+        <p class="muted small">Posições atuais enviadas por usuários que autorizaram o compartilhamento.</p>
+        <div class="notice" style="margin-bottom:12px">Os nomes de rua, bairro e cidade são consultados somente após autorização específica do cliente e por ação manual do administrador. O resultado do OpenStreetMap é aproximado e pode indicar o elemento mapeado mais próximo, não necessariamente o endereço exato. © OpenStreetMap contributors.</div>
+        <div class="panel table-wrap">
+          <table><thead><tr><th>Cliente</th><th>Latitude</th><th>Longitude</th><th>Precisão</th><th>Atualização</th><th>Endereço aproximado</th><th>Consulta</th></tr></thead>
+          <tbody id="locationsTable"><tr><td colspan="7">Nenhuma localização disponível.</td></tr></tbody></table>
+        </div>
+      </section>
+
+      <!-- PUBLIC CAMERAS -->
+      <section id="page-cameras" class="section">
+        <h1 class="page-title">Câmeras públicas</h1>
+        <p class="muted small">Cadastre somente transmissões públicas cuja incorporação seja autorizada pelo operador ou provedor.</p>
+        <div class="panel">
+          <h2>Adicionar transmissão pública</h2>
+          <div class="form-grid">
+            <div><label class="small">Nome da câmera</label><input id="newCameraName" class="field" maxlength="80" placeholder="Ex.: Praia de Copacabana"></div>
+            <div><label class="small">Provedor</label><select id="newCameraProvider" class="field"><option value="SkylineWebcams">SkylineWebcams</option><option value="YouTube">YouTube</option></select></div>
+            <div><label class="small">Cidade</label><input id="newCameraCity" class="field" maxlength="60" placeholder="Rio de Janeiro"></div>
+            <div><label class="small">País</label><input id="newCameraCountry" class="field" maxlength="60" placeholder="Brasil"></div>
+            <div><label class="small">Continente</label><select id="newCameraContinent" class="field"><option>América do Sul</option><option>América do Norte</option><option>Europa</option><option>África</option><option>Ásia</option><option>Oceania</option><option>Antártida</option></select></div>
+            <div><label class="small">URL oficial de incorporação (embed)</label><input id="newCameraEmbed" class="field" type="url" placeholder="https://..."></div>
+          </div>
+          <label class="small">Página oficial da câmera (opcional)</label><input id="newCameraSource" class="field" type="url" placeholder="https://site-oficial-da-camera...">
+          <div class="action-row"><button id="addCameraBtn" class="btn primary">Adicionar câmera</button></div>
+          <div id="cameraAdminStatus" class="status"></div>
+          <div class="notice">Por segurança, são aceitos apenas embeds HTTPS de provedores permitidos: SkylineWebcams e YouTube NoCookie. Não cole IPs de câmeras, links RTSP, endereços privados ou câmeras sem autorização.</div>
+        </div>
+        <div class="panel" style="margin-top:14px"><h2>Transmissões cadastradas</h2><div id="adminCameraList" class="camera-grid"><div class="empty">Nenhuma câmera cadastrada.</div></div></div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section id="page-analytics" class="section">
+        <h1 class="page-title">Análises</h1>
+        <p class="muted small">Estatísticas calculadas a partir dos registros atuais.</p>
+        <div class="grid">
+          <div class="stat"><div class="caption">Registros atuais</div><div class="value" id="analyticsTotal">0</div></div>
+          <div class="stat"><div class="caption">Precisão média</div><div class="value" id="analyticsAccuracy">--</div></div>
+          <div class="stat"><div class="caption">Atualizados recentemente</div><div class="value" id="analyticsRecent">0</div></div>
+          <div class="stat"><div class="caption">Com dados válidos</div><div class="value" id="analyticsValid">0</div></div>
+        </div>
+        <div class="panel" style="margin-top:14px"><h2>Resumo</h2><div id="analyticsSummary" class="muted">Aguardando registros.</div></div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="page-history" class="section">
+        <h1 class="page-title">Histórico da sessão</h1>
+        <p class="muted small">Atualizações recebidas desde que este painel foi aberto. Não representa um histórico permanente.</p>
+        <div class="panel table-wrap">
+          <table><thead><tr><th>Horário recebido</th><th>Cliente</th><th>Latitude</th><th>Longitude</th></tr></thead>
+          <tbody id="historyTable"><tr><td colspan="4">Nenhuma atualização nesta sessão.</td></tr></tbody></table>
+        </div>
+      </section>
+
+      <!-- NOTIFICATIONS -->
+      <section id="page-notifications" class="section">
+        <h1 class="page-title">Notificações</h1>
+        <p class="muted small">Eventos observados nos dados atuais do Firebase.</p>
+        <div class="panel" id="notificationList"><div class="empty">Nenhum evento registrado.</div></div>
+      </section>
+
+      <!-- AI -->
+      <section id="page-assistant" class="section">
+        <h1 class="page-title">ORBIT AI</h1>
+        <p class="muted small">Assistente local de consulta dos dados disponíveis.</p>
+        <div class="panel">
+          <h2>Assistente de análise</h2>
+          <p class="small">Este módulo usa os dados carregados no painel. Não é um modelo generativo conectado à internet.</p>
+          <div id="aiOutput" class="notice">Olá. Posso resumir os compartilhamentos atuais e informar o estado do painel.</div>
+          <div class="action-row" style="margin-top:14px">
+            <button class="btn primary" id="aiSummary">Gerar resumo</button>
+            <button class="btn" id="aiAccuracy">Analisar precisão</button>
+            <button class="btn" id="aiStatus">Verificar estado</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECURITY -->
+      <section id="page-security" class="section">
+        <h1 class="page-title">Segurança</h1>
+        <div class="panel">
+          <h2>Autenticação administrativa</h2>
+          <div class="metric-line"><span>Administrador autorizado</span><strong>UID restrito</strong></div>
+          <div class="metric-line"><span>Verificação no navegador</span><strong id="securityUid">--</strong></div>
+          <div class="metric-line"><span>Leitura dos dados</span><strong>Controlada pelas regras Firebase</strong></div>
+          <div class="notice">A interface verifica o UID, mas a proteção real depende das regras de segurança do Firebase Realtime Database.</div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="page-settings" class="section">
+        <h1 class="page-title">Configurações</h1>
+        <div class="panel">
+          <h2>Preferências do painel</h2>
+          <div class="metric-line"><span>Atualização de dados</span><strong>Tempo real via Firebase</strong></div>
+          <div class="metric-line"><span>Mapa</span><strong>Globo 3D / Satélite + nomes / Ruas</strong></div>
+          <div class="metric-line"><span>Câmeras</span><strong>Feeds públicos autorizados</strong></div>
+          <div class="metric-line"><span>Histórico</span><strong>Somente sessão atual</strong></div>
+          <div class="metric-line"><span>Coleta oculta</span><strong>Desativada</strong></div>
+          <button id="refreshData" class="btn primary" style="margin-top:15px">Atualizar painel</button>
+        </div>
+      </section>
+
+      <div id="adminStatus" class="status"></div>
+    </main>
+  </div>
+</section>
+
+<script src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"></script>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+ getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,
+ signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getDatabase,ref,onValue,set,remove,push} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+/* CONFIGURAÇÃO FIREBASE DO PROJETO */
+const firebaseConfig={
+ apiKey:"AIzaSyBklNUldnoTE85l7SNe6DNSzN4Mo3mhIqc",
+ authDomain:"fs0ciety-3027d.firebaseapp.com",
+ databaseURL:"https://fs0ciety-3027d-default-rtdb.firebaseio.com",
+ projectId:"fs0ciety-3027d",
+ storageBucket:"fs0ciety-3027d.firebasestorage.app",
+ messagingSenderId:"132296052434",
+ appId:"1:132296052434:web:a9f9c15b317e3e8aac670b",
+ measurementId:"G-RB3BKYQY1E"
+};
+
+const ADMIN_UID="HBubRESbQ2QAFdnXtKmqhh2J2xM2";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const $=id=>document.getElementById(id);
+
+let currentUser=null;
+let watchId=null;
+let unsubscribeShares=null;
+let unsubscribeCameras=null;
+let shares={};
+let publicCameras={};
+let geoCache={};
+let lastGeoRequest=0;
+let history=[];
+let notifications=[];
+let viewers=[];
+let globe1=null;
+let globe2=null;
+let clientGlobe=null;
+let globeReady=false;
+
+function message(id,text){$(id).textContent=text}
+function showOnly(id){
+ ["authScreen","clientScreen","adminScreen"].forEach(x=>$(x).classList.add("hidden"));
+ $(id).classList.remove("hidden");
+}
+function escapeText(value){
+ return String(value??"").slice(0,100);
+}
+function formatTime(value){
+ if(!value)return "--";
+ return new Date(value).toLocaleString("pt-BR");
+}
+function validRecord(v){
+ return v && typeof v.lat==="number" && typeof v.lng==="number" &&
+        Number.isFinite(v.lat) && Number.isFinite(v.lng) &&
+        v.lat>=-90 && v.lat<=90 && v.lng>=-180 && v.lng<=180;
+}
+
+/* AUTH */
+$("loginEmail").onclick=async()=>{
+ try{
+  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+ }catch(e){message("authStatus","Não foi possível entrar: "+e.message)}
+};
+$("registerEmail").onclick=async()=>{
+ try{
+  await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+ }catch(e){message("authStatus","Não foi possível criar a conta: "+e.message)}
+};
+$("loginGoogle").onclick=async()=>{
+ try{await signInWithPopup(auth,new GoogleAuthProvider())}
+ catch(e){message("authStatus","Falha no Google: "+e.message)}
+};
+$("clientLogout").onclick=()=>signOut(auth);
+$("adminLogout").onclick=()=>signOut(auth);
+
+/* CESIUM GLOBE */
+function createGlobe(elementId){
+ const el=$(elementId);
+ if(!el || !window.Cesium)return null;
+ try{
+  const viewer=new Cesium.Viewer(elementId,{
+   animation:false,timeline:false,baseLayerPicker:false,geocoder:false,
+   homeButton:true,sceneModePicker:false,navigationHelpButton:false,
+   fullscreenButton:false,infoBox:false,selectionIndicator:false,
+   imageryProvider:false,terrainProvider:new Cesium.EllipsoidTerrainProvider()
+  });
+  const layers=viewer.imageryLayers;
+  const satellite=layers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+   url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",credit:"Imagery © Esri"
+  }));
+  const labels=layers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+   url:"https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",credit:"Labels © Esri"
+  }));
+  const transport=layers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+   url:"https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",credit:"Transport © Esri"
+  }));
+  viewer._orbitLayers={satellite,labels,transport};
+  viewer.scene.globe.enableLighting=true;
+  viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(-45,-14,23000000)});
+  setMapStyle(viewer,"hybrid");
+  return viewer;
+ }catch(e){console.error("Globo não inicializado",e);return null;}
+}
+function setMapStyle(viewer,mode){
+ if(!viewer||!viewer._orbitLayers)return;
+ const l=viewer._orbitLayers;
+ l.satellite.show=mode==="hybrid";
+ l.labels.show=mode==="hybrid";
+ l.transport.show=mode==="hybrid";
+ if(mode==="streets"){
+  l.satellite.show=false;l.labels.show=false;l.transport.show=false;
+  if(viewer._orbitStreet)viewer.imageryLayers.remove(viewer._orbitStreet,false);
+  viewer._orbitStreet=viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+   url:"https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",credit:"Street map © Esri"
+  }));
+ }else if(viewer._orbitStreet){viewer.imageryLayers.remove(viewer._orbitStreet,false);viewer._orbitStreet=null;}
+ viewer.scene.requestRender();
+}
+document.querySelectorAll(".map-style").forEach(btn=>btn.addEventListener("click",()=>{
+ const viewer=btn.dataset.target==="globeLarge"?globe2:globe1;
+ if(!viewer){initGlobes();}
+ setMapStyle(btn.dataset.target==="globeLarge"?globe2:globe1,btn.dataset.style);
+ document.querySelectorAll('.map-style[data-target="'+btn.dataset.target+'"]').forEach(b=>{b.classList.toggle("selected",b===btn);b.classList.toggle("primary",b===btn)});
+}));
+function initClientGlobe(){
+ if(clientGlobe)return;
+ clientGlobe=createGlobe("clientMapCanvas");
+ if(!clientGlobe){message("clientMapStatus","Não foi possível carregar o mapa. Verifique sua conexão e tente recarregar a página.");return;}
+ setTimeout(()=>clientGlobe?.resize(),180);
+}
+function initGlobes(){
+ if(globeReady)return;
+ globe2=createGlobe("globeLarge");
+ globeReady=true;
+ renderGlobePoints();
+}
+function renderGlobePoints(){
+ [globe1,globe2].forEach(viewer=>{
+  if(!viewer)return;
+  viewer.entities.removeAll();
+  Object.entries(shares).forEach(([uid,v])=>{
+   if(!validRecord(v))return;
+   viewer.entities.add({
+    name:escapeText(v.nickname||"Cliente"),
+    position:Cesium.Cartesian3.fromDegrees(v.lng,v.lat,100),
+    point:{pixelSize:11,color:Cesium.Color.fromCssColorString("#35d9dc"),
+     outlineColor:Cesium.Color.WHITE,outlineWidth:2},
+    label:{
+     text:escapeText(v.nickname||"Cliente"),
+     font:"13px sans-serif",
+     fillColor:Cesium.Color.WHITE,
+     outlineColor:Cesium.Color.BLACK,
+     outlineWidth:3,
+     style:Cesium.LabelStyle.FILL_AND_OUTLINE,
+     pixelOffset:new Cesium.Cartesian2(0,-20),
+     distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,5000000)
+    }
+   });
+  });
+  viewer.scene.requestRender();
+ });
+}
+
+/* NAVIGATION */
+document.querySelectorAll(".nav").forEach(button=>{
+ button.onclick=()=>{
+  document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  button.classList.add("active");
+  $("page-"+button.dataset.page).classList.add("active");
+  if(button.dataset.page==="cameras")renderAdminCameraList();
+  if(button.dataset.page==="map"){
+   initGlobes();
+   setTimeout(()=>globe2?.resize(),120);
+  }
+ };
+});
+
+
+$('openMapFromDashboard')?.addEventListener('click',()=>document.querySelector('.nav[data-page="map"]')?.click());
+$('mapZoomHome')?.addEventListener('click',()=>globe2?.camera.setView({destination:Cesium.Cartesian3.fromDegrees(-45,-14,23000000)}));
+$('mapToggleLabels')?.addEventListener('click',()=>{
+ if(!globe2?._orbitLayers)return;
+ const next=!globe2._orbitLayers.labels.show;
+ globe2._orbitLayers.labels.show=next;globe2._orbitLayers.transport.show=next;
+ $('mapToggleLabels').textContent=next?'Aa Nomes geográficos: ligados':'Aa Nomes geográficos: desligados';
+ globe2.scene.requestRender();
+});
+async function searchMapPlace(){
+ const query=$('mapSearchInput').value.trim();if(!query)return;
+ message('mapStatus','Pesquisando local...');
+ try{
+  const url='https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:query,format:'jsonv2',limit:'1','accept-language':'pt-BR'});
+  const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Busca indisponível');
+  const results=await response.json();if(!results.length){message('mapStatus','Local não encontrado.');return;}
+  const place=results[0];globe2?.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(Number(place.lon),Number(place.lat),Math.max(1200,Math.min(900000,Number(place.importance||.1)*3000000)))});
+  message('mapStatus',place.display_name||'Local encontrado');
+ }catch(e){message('mapStatus','Não foi possível pesquisar: '+e.message);}
+}
+$('clientMapHybrid')?.addEventListener('click',()=>setMapStyle(clientGlobe,'hybrid'));
+$('clientMapStreets')?.addEventListener('click',()=>setMapStyle(clientGlobe,'streets'));
+$('clientMapHome')?.addEventListener('click',()=>clientGlobe?.camera.setView({destination:Cesium.Cartesian3.fromDegrees(-45,-14,23000000)}));
+async function searchClientMapPlace(){
+ const query=$('clientMapSearchInput').value.trim();if(!query)return;
+ message('clientMapStatus','Pesquisando local...');
+ try{
+  const url='https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:query,format:'jsonv2',limit:'1','accept-language':'pt-BR'});
+  const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Busca indisponível');
+  const results=await response.json();if(!results.length){message('clientMapStatus','Local não encontrado.');return;}
+  const place=results[0];clientGlobe?.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(Number(place.lon),Number(place.lat),Math.max(1200,Math.min(900000,Number(place.importance||.1)*3000000)))});
+  message('clientMapStatus',place.display_name||'Local encontrado');
+ }catch(e){message('clientMapStatus','Não foi possível pesquisar: '+e.message);}
+}
+$('clientMapSearchBtn')?.addEventListener('click',searchClientMapPlace);
+$('clientMapSearchInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchClientMapPlace()});
+$('mapSearchBtn')?.addEventListener('click',searchMapPlace);
+$('mapSearchInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchMapPlace()});
+$('mapQuickHome')?.addEventListener('click',()=>$('mapZoomHome')?.click());
+$('mapQuickLabels')?.addEventListener('click',()=>$('mapToggleLabels')?.click());
+$('mapQuickLayers')?.addEventListener('click',()=>{
+ const current=document.querySelector('.map-style.selected');
+ const next=current?.dataset.style==='hybrid'?'streets':'hybrid';
+ document.querySelector('.map-style[data-style="'+next+'"][data-target="globeLarge"]')?.click();
+});
+document.querySelectorAll('[data-open-page]').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelector('.nav[data-page="'+button.dataset.openPage+'"]').click();
+}));
+
+
+document.querySelectorAll('.client-nav').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('.client-nav').forEach(b=>b.classList.toggle('active',b===button));
+ document.querySelectorAll('.client-tab').forEach(tab=>tab.classList.remove('active'));
+ $('client-page-'+button.dataset.clientPage).classList.add('active');
+ if(button.dataset.clientPage==='cameras')renderCameraCatalog();
+ if(button.dataset.clientPage==='map'){initClientGlobe();setTimeout(()=>clientGlobe?.resize(),180);}
+}));
+
+/* CUSTOMER LOCATION SHARING */
+function stopLocalWatch(){
+ if(watchId!==null && navigator.geolocation){
+  navigator.geolocation.clearWatch(watchId);
+ }
+ watchId=null;
+ $("shareBtn").disabled=false;
+ $("stopBtn").disabled=true;
+}
+async function stopSharing(){
+ stopLocalWatch();
+ if(!currentUser)return;
+ try{
+  await remove(ref(db,"shares/"+currentUser.uid));
+  message("shareStatus","Compartilhamento encerrado. Seu registro atual foi removido.");
+ }catch(e){
+  message("shareStatus","O compartilhamento local parou, mas não foi possível remover o registro: "+e.message);
+ }
+}
+$("stopBtn").onclick=stopSharing;
+
+$("shareBtn").onclick=()=>{
+ if(!currentUser)return;
+ if(!$("consent").checked){
+  message("shareStatus","Marque a autorização antes de continuar.");
+  return;
+ }
+ const nickname=$("nickname").value.trim();
+ if(!nickname){
+  message("shareStatus","Digite um nome de exibição.");
+  return;
+ }
+ if(!navigator.geolocation || !window.isSecureContext){
+  message("shareStatus","A localização exige HTTPS e suporte do navegador.");
+  return;
+ }
+ if(watchId!==null)return;
+
+ $("shareBtn").disabled=true;
+ $("stopBtn").disabled=false;
+ message("shareStatus","Aguardando permissão do navegador...");
+
+ watchId=navigator.geolocation.watchPosition(async position=>{
+  if(!currentUser || watchId===null)return;
+  const record={
+   nickname:nickname.slice(0,32),
+   lat:position.coords.latitude,
+   lng:position.coords.longitude,
+   accuracy:Math.round(position.coords.accuracy),
+   updatedAt:Date.now(),
+   sharing:true,
+   allowAddressLookup:$("allowAddressLookup").checked===true
+  };
+  try{
+   await set(ref(db,"shares/"+currentUser.uid),record);
+   message("shareStatus","Compartilhamento ativo. Use Parar para encerrar.");
+  }catch(e){
+   message("shareStatus","Falha ao enviar localização: "+e.message);
+   stopLocalWatch();
+  }
+ },error=>{
+  const errors={
+   1:"Permissão de localização negada.",
+   2:"Localização indisponível.",
+   3:"Tempo esgotado ao obter localização."
+  };
+  message("shareStatus",errors[error.code]||error.message);
+  stopLocalWatch();
+ },{
+  enableHighAccuracy:true,
+  maximumAge:5000,
+  timeout:20000
+ });
+};
+
+/* ADMIN DATA */
+function recordHistory(data){
+ Object.entries(data||{}).forEach(([uid,v])=>{
+  if(!validRecord(v))return;
+  const key=uid+":"+v.updatedAt;
+  if(history.some(h=>h.key===key))return;
+  history.unshift({
+   key,uid,nickname:escapeText(v.nickname||"Cliente"),
+   lat:v.lat,lng:v.lng,time:Date.now()
+  });
+ });
+ history=history.slice(0,100);
+}
+function addNotification(text){
+ notifications.unshift({text,time:Date.now()});
+ notifications=notifications.slice(0,40);
+}
+function updateDashboard(){
+ const entries=Object.entries(shares).filter(([uid,v])=>validRecord(v)&&v.sharing===true);
+ const now=Date.now();
+ const valid=entries.length;
+ const mapCount=$("mapActiveCount");
+ if(mapCount)mapCount.textContent=valid;
+ const mapLiveList=$("mapLiveList");
+ if(mapLiveList){
+  mapLiveList.replaceChildren();
+  if(!valid){const empty=document.createElement("div");empty.className="map-live-empty";empty.textContent="Nenhum compartilhamento autorizado ativo.";mapLiveList.append(empty);}
+  else entries.slice(0,4).forEach(([uid,v])=>{
+   const row=document.createElement("div");row.className="map-live-row";
+   const dot=document.createElement("i");dot.className="legend-dot";
+   const info=document.createElement("div");info.className="map-live-info";
+   const name=document.createElement("strong");name.textContent=escapeText(v.nickname||"Cliente");
+   const detail=document.createElement("small");detail.textContent="Precisão ±"+(v.accuracy??"?")+" m";
+   info.append(name,detail);const state=document.createElement("span");state.className="map-live-state";state.textContent="ATIVO";
+   row.append(dot,info,state);mapLiveList.append(row);
+  });
+ }
+ const recent=entries.filter(([uid,v])=>now-(v.updatedAt||0)<5*60*1000).length;
+ const accuracies=entries.map(([uid,v])=>Number(v.accuracy)).filter(n=>Number.isFinite(n)&&n>=0);
+ const average=accuracies.length?Math.round(accuracies.reduce((a,b)=>a+b,0)/accuracies.length):null;
+ $("statActive").textContent=valid;
+ $("statTotal").textContent=Object.keys(shares).length;
+ $("statLast").textContent=valid?new Date(Math.max(...entries.map(([u,v])=>v.updatedAt||0))).toLocaleTimeString("pt-BR"):"--";
+ $("dbState").textContent="Online";
+ $("deviceCount").textContent=valid;
+ $("analyticsTotal").textContent=Object.keys(shares).length;
+ $("analyticsAccuracy").textContent=average===null?"--":average+" m";
+ $("analyticsRecent").textContent=recent;
+ $("analyticsValid").textContent=valid;
+ $("analyticsSummary").textContent=valid?
+  valid+" compartilhamento(s) válido(s), "+recent+" atualizado(s) nos últimos cinco minutos.":
+  "Nenhum compartilhamento válido no momento.";
+
+ $("recentList").replaceChildren();
+ if(!valid){
+  $("recentList").textContent="Nenhum compartilhamento ativo.";
+ }else{
+  entries.slice(0,8).forEach(([uid,v])=>{
+   const row=document.createElement("div");
+   row.className="list-item";
+   const left=document.createElement("div");
+   const name=document.createElement("strong");
+   name.textContent=escapeText(v.nickname||"Cliente");
+   const detail=document.createElement("div");
+   detail.className="small";
+   detail.textContent="Precisão ±"+(v.accuracy??"?")+" m";
+   left.append(name,detail);
+   const pill=document.createElement("span");
+   pill.className="pill";
+   pill.textContent="ATIVO";
+   row.append(left,pill);
+   $("recentList").append(row);
+  });
+ }
+
+ $("clientsTable").replaceChildren();
+ $("locationsTable").replaceChildren();
+ if(!valid){
+  $("clientsTable").innerHTML='<tr><td colspan="4">Nenhum compartilhamento ativo.</td></tr>';
+  $("locationsTable").innerHTML='<tr><td colspan="7">Nenhuma localização disponível.</td></tr>';
+ }else{
+  entries.forEach(([uid,v])=>{
+   const tr=document.createElement("tr");
+   [escapeText(v.nickname||"Cliente"),uid.slice(0,10)+"…","Ativo",formatTime(v.updatedAt)]
+    .forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.append(td)});
+   $("clientsTable").append(tr);
+
+   const loc=document.createElement("tr");
+   [escapeText(v.nickname||"Cliente"),v.lat.toFixed(5),v.lng.toFixed(5),
+    (v.accuracy??"?")+" m",formatTime(v.updatedAt)]
+    .forEach(value=>{const td=document.createElement("td");td.textContent=value;loc.append(td)});
+   const geoTd=document.createElement("td");geoTd.className="geo-detail";
+   const cached=geoCache[uid+":"+v.updatedAt];
+   if(cached)renderGeoDetail(geoTd,cached);else geoTd.textContent=v.allowAddressLookup?"Ainda não consultado":"Não autorizado pelo cliente";
+   const actionTd=document.createElement("td");
+   const geoBtn=document.createElement("button");geoBtn.className="btn";geoBtn.textContent=cached?"Atualizar nomes":"Consultar nomes";
+   if(v.allowAddressLookup!==true){geoBtn.disabled=true;geoBtn.textContent="Sem autorização";}
+   geoBtn.addEventListener("click",()=>lookupPlace(uid,geoTd,geoBtn));
+   actionTd.append(geoBtn);loc.append(geoTd,actionTd);
+   $("locationsTable").append(loc);
+  });
+ }
+ $("historyTable").replaceChildren();
+ if(!history.length){
+  $("historyTable").innerHTML='<tr><td colspan="4">Nenhuma atualização nesta sessão.</td></tr>';
+ }else{
+  history.forEach(h=>{
+   const tr=document.createElement("tr");
+   [formatTime(h.time),h.nickname,h.lat.toFixed(5),h.lng.toFixed(5)]
+    .forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.append(td)});
+   $("historyTable").append(tr);
+  });
+ }
+ $("notificationList").replaceChildren();
+ if(!notifications.length){
+  $("notificationList").textContent="Nenhum evento registrado nesta sessão.";
+ }else{
+  notifications.forEach(n=>{
+   const row=document.createElement("div");
+   row.className="list-item";
+   const a=document.createElement("span");a.textContent=n.text;
+   const b=document.createElement("span");b.className="small";b.textContent=formatTime(n.time);
+   row.append(a,b);$("notificationList").append(row);
+  });
+ }
+ renderGlobePoints();
+}
+const continentByCountry={
+ "AF":"África","DZ":"África","AO":"África","BJ":"África","BW":"África","BF":"África","BI":"África","CM":"África","CV":"África","CF":"África","TD":"África","KM":"África","CG":"África","CD":"África","CI":"África","DJ":"África","EG":"África","GQ":"África","ER":"África","SZ":"África","ET":"África","GA":"África","GM":"África","GH":"África","GN":"África","GW":"África","KE":"África","LS":"África","LR":"África","LY":"África","MG":"África","MW":"África","ML":"África","MR":"África","MU":"África","MA":"África","MZ":"África","NA":"África","NE":"África","NG":"África","RW":"África","SN":"África","SC":"África","SL":"África","SO":"África","ZA":"África","SS":"África","SD":"África","TZ":"África","TG":"África","TN":"África","UG":"África","ZM":"África","ZW":"África",
+ "CN":"Ásia","IN":"Ásia","JP":"Ásia","KR":"Ásia","ID":"Ásia","TH":"Ásia","VN":"Ásia","PH":"Ásia","MY":"Ásia","SG":"Ásia","PK":"Ásia","BD":"Ásia","LK":"Ásia","NP":"Ásia","MM":"Ásia","KH":"Ásia","LA":"Ásia","MN":"Ásia","KZ":"Ásia","UZ":"Ásia","AF":"Ásia","IR":"Ásia","IQ":"Ásia","IL":"Ásia","JO":"Ásia","SA":"Ásia","AE":"Ásia","QA":"Ásia","KW":"Ásia","OM":"Ásia","YE":"Ásia","TR":"Ásia","GE":"Ásia","AM":"Ásia","AZ":"Ásia",
+ "AL":"Europa","AD":"Europa","AT":"Europa","BY":"Europa","BE":"Europa","BA":"Europa","BG":"Europa","HR":"Europa","CY":"Europa","CZ":"Europa","DK":"Europa","EE":"Europa","FI":"Europa","FR":"Europa","DE":"Europa","GR":"Europa","HU":"Europa","IS":"Europa","IE":"Europa","IT":"Europa","XK":"Europa","LV":"Europa","LI":"Europa","LT":"Europa","LU":"Europa","MT":"Europa","MD":"Europa","MC":"Europa","ME":"Europa","NL":"Europa","MK":"Europa","NO":"Europa","PL":"Europa","PT":"Europa","RO":"Europa","RU":"Europa","SM":"Europa","RS":"Europa","SK":"Europa","SI":"Europa","ES":"Europa","SE":"Europa","CH":"Europa","UA":"Europa","GB":"Europa","VA":"Europa",
+ "US":"América do Norte","CA":"América do Norte","MX":"América do Norte","GT":"América do Norte","BZ":"América do Norte","SV":"América do Norte","HN":"América do Norte","NI":"América do Norte","CR":"América do Norte","PA":"América do Norte","CU":"América do Norte","JM":"América do Norte","HT":"América do Norte","DO":"América do Norte","BS":"América do Norte","BB":"América do Norte","TT":"América do Norte",
+ "BR":"América do Sul","AR":"América do Sul","BO":"América do Sul","CL":"América do Sul","CO":"América do Sul","EC":"América do Sul","GY":"América do Sul","PY":"América do Sul","PE":"América do Sul","SR":"América do Sul","UY":"América do Sul","VE":"América do Sul","GF":"América do Sul",
+ "AU":"Oceania","NZ":"Oceania","FJ":"Oceania","PG":"Oceania","SB":"Oceania","VU":"Oceania","WS":"Oceania","TO":"Oceania","KI":"Oceania","FM":"Oceania","MH":"Oceania","PW":"Oceania"
+};
+function renderGeoDetail(el,data){
+ const fields=[['Rua',data.street],['Bairro',data.neighbourhood],['Cidade',data.city],['Estado',data.state],['País',data.country],['Continente',data.continent]];
+ el.replaceChildren();fields.forEach(([label,value])=>{const line=document.createElement('div');const b=document.createElement('b');b.textContent=label+': ';line.append(b,document.createTextNode(value||'Não identificado'));el.append(line);});
+}
+async function lookupPlace(uid,cell,button){
+ const v=shares[uid];if(!v||v.allowAddressLookup!==true){message('adminStatus','O cliente não autorizou a consulta de nomes geográficos.');return;}
+ const cacheKey=uid+':'+v.updatedAt;if(geoCache[cacheKey]){renderGeoDetail(cell,geoCache[cacheKey]);return;}
+ button.disabled=true;button.textContent='Consultando...';
+ try{
+  const wait=Math.max(0,1100-(Date.now()-lastGeoRequest));if(wait)await new Promise(r=>setTimeout(r,wait));
+  lastGeoRequest=Date.now();
+  const url=new URL('https://nominatim.openstreetmap.org/reverse');
+  url.search=new URLSearchParams({format:'jsonv2',lat:String(v.lat),lon:String(v.lng),zoom:'18',addressdetails:'1','accept-language':'pt-BR'}).toString();
+  const response=await fetch(url,{headers:{'Accept':'application/json'}});if(!response.ok)throw new Error('Serviço de mapas respondeu '+response.status);
+  const result=await response.json();const a=result.address||{};
+  const countryCode=String(a.country_code||'').toUpperCase();
+  const geo={
+   street:[a.house_number,a.road||a.pedestrian||a.footway||a.residential].filter(Boolean).join(' '),
+   neighbourhood:a.neighbourhood||a.suburb||a.quarter||a.city_district||a.hamlet||'',
+   city:a.city||a.town||a.village||a.municipality||a.county||'',
+   state:a.state||a.region||'',country:a.country||'',
+   continent:a.continent||continentByCountry[countryCode]||''
+  };
+  geoCache[cacheKey]=geo;renderGeoDetail(cell,geo);button.textContent='Consultar novamente';
+ }catch(e){cell.textContent='Não foi possível consultar: '+e.message;button.textContent='Tentar novamente';}
+ finally{button.disabled=false;}
+}
+function allowedCameraEmbed(value){
+ try{const u=new URL(value);if(u.protocol!=='https:')return false;
+  if(u.hostname==='embed.skylinewebcams.com')return true;
+  return u.hostname==='www.youtube-nocookie.com'&&u.pathname.startsWith('/embed/');
+ }catch{return false;}
+}
+function safeSource(value){if(!value)return '';try{const u=new URL(value);return u.protocol==='https:'?u.href:'';}catch{return '';}}
+function cameraCard(camera,id,isAdmin=false){
+ const card=document.createElement('article');card.className='camera-card';
+ const iframe=document.createElement('iframe');iframe.className='camera-frame';iframe.src=camera.embedUrl;iframe.title='Transmissão pública: '+escapeText(camera.name);iframe.loading='lazy';iframe.referrerPolicy='strict-origin-when-cross-origin';iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';iframe.allowFullscreen=true;
+ const meta=document.createElement('div');meta.className='camera-meta';const title=document.createElement('strong');title.textContent=escapeText(camera.name);
+ const loc=document.createElement('span');loc.className='small';loc.textContent=[camera.city,camera.country,camera.continent].filter(Boolean).join(' · ');
+ const provider=document.createElement('span');provider.className='small';provider.textContent='Fonte: '+escapeText(camera.provider||'Provedor público');meta.append(title,loc,provider);
+ const source=safeSource(camera.sourceUrl);if(source){const a=document.createElement('a');a.href=source;a.target='_blank';a.rel='noopener';a.className='small';a.textContent='Abrir página oficial';meta.append(a);}
+ if(isAdmin){const del=document.createElement('button');del.className='btn danger';del.textContent='Remover';del.style.marginTop='10px';del.addEventListener('click',async()=>{if(!currentUser||currentUser.uid!==ADMIN_UID)return;try{await remove(ref(db,'publicCameras/'+id));message('cameraAdminStatus','Câmera removida.');}catch(e){message('cameraAdminStatus','Erro ao remover: '+e.message);}});meta.append(del);}
+ card.append(iframe,meta);return card;
+}
+function renderCameraCatalog(){
+ const gallery=$('cameraGallery');if(!gallery)return;gallery.replaceChildren();
+ const q=($('cameraSearch')?.value||'').trim().toLowerCase();const continent=$('cameraContinent')?.value||'';
+ const entries=Object.entries(publicCameras).filter(([id,c])=>c&&c.active===true&&allowedCameraEmbed(c.embedUrl));
+ const filtered=entries.filter(([id,c])=>{const text=[c.name,c.city,c.country,c.continent,c.provider].join(' ').toLowerCase();return (!q||text.includes(q))&&(!continent||c.continent===continent);});
+ if(!filtered.length){const empty=document.createElement('div');empty.className='empty';empty.textContent=entries.length?'Nenhuma câmera corresponde à pesquisa.':'Ainda não há câmeras públicas cadastradas. O administrador adicionará transmissões autorizadas.';gallery.append(empty);return;}
+ filtered.forEach(([id,c])=>gallery.append(cameraCard(c,id,false)));
+}
+function renderAdminCameraList(){
+ const list=$('adminCameraList');if(!list)return;list.replaceChildren();const entries=Object.entries(publicCameras).filter(([id,c])=>c&&c.active===true&&allowedCameraEmbed(c.embedUrl));
+ if(!entries.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Nenhuma câmera cadastrada.';list.append(empty);return;}
+ entries.forEach(([id,c])=>list.append(cameraCard(c,id,true)));
+}
+function subscribeCameraCatalog(){
+ if(unsubscribeCameras)unsubscribeCameras();
+ unsubscribeCameras=onValue(ref(db,'publicCameras'),snap=>{publicCameras=snap.val()||{};renderCameraCatalog();renderAdminCameraList();},err=>{
+  publicCameras={};renderCameraCatalog();renderAdminCameraList();
+  if($('cameraAdminStatus'))message('cameraAdminStatus','Falha ao ler catálogo: '+err.message+' Confira as regras do Firebase.');
+ });
+}
+$('cameraSearch')?.addEventListener('input',renderCameraCatalog);
+$('cameraContinent')?.addEventListener('change',renderCameraCatalog);
+$('addCameraBtn')?.addEventListener('click',async()=>{
+ if(!currentUser||currentUser.uid!==ADMIN_UID){message('cameraAdminStatus','Apenas o administrador pode cadastrar câmeras.');return;}
+ const name=$('newCameraName').value.trim(),embedUrl=$('newCameraEmbed').value.trim();
+ if(!name||!allowedCameraEmbed(embedUrl)){message('cameraAdminStatus','Informe um nome e um embed HTTPS válido de SkylineWebcams ou YouTube NoCookie.');return;}
+ const sourceUrl=safeSource($('newCameraSource').value.trim());
+ const record={name,provider:$('newCameraProvider').value,city:$('newCameraCity').value.trim(),country:$('newCameraCountry').value.trim(),continent:$('newCameraContinent').value,embedUrl,sourceUrl,active:true,createdAt:Date.now()};
+ try{const node=push(ref(db,'publicCameras'));await set(node,record);['newCameraName','newCameraCity','newCameraCountry','newCameraEmbed','newCameraSource'].forEach(id=>$(id).value='');message('cameraAdminStatus','Câmera adicionada ao catálogo público.');}
+ catch(e){message('cameraAdminStatus','Não foi possível salvar. Confira as regras do Firebase: '+e.message);}
+});
+function startAdminListener(){
+ if(unsubscribeShares)unsubscribeShares();
+ subscribeCameraCatalog();
+ message("adminStatus","Conectando ao banco de dados...");
+ $("dbState").textContent="Conectando";
+ unsubscribeShares=onValue(ref(db,"shares"),snapshot=>{
+  const next=snapshot.val()||{};
+  recordHistory(next);
+  shares=next;
+  updateDashboard();
+  message("adminStatus","Dados sincronizados com o Firebase.");
+  $("dbState").textContent="Online";
+ },error=>{
+  $("dbState").textContent="Bloqueado";
+  message("adminStatus","Não foi possível ler os dados. Verifique as regras do Firebase: "+error.message);
+ });
+}
+
+/* LOCAL ASSISTANT */
+$("aiSummary").onclick=()=>{
+ const entries=Object.entries(shares).filter(([u,v])=>validRecord(v)&&v.sharing);
+ $("aiOutput").textContent=entries.length?
+  "Resumo: existem "+entries.length+" compartilhamento(s) válido(s) no banco. O painel recebeu os dados e atualizou as posições exibidas.":
+  "Não existem compartilhamentos válidos no momento.";
+};
+$("aiAccuracy").onclick=()=>{
+ const vals=Object.values(shares).filter(validRecord).map(v=>Number(v.accuracy)).filter(Number.isFinite);
+ $("aiOutput").textContent=vals.length?
+  "Precisão média informada pelos navegadores: "+Math.round(vals.reduce((a,b)=>a+b,0)/vals.length)+" metros. A precisão varia conforme o aparelho e o ambiente.":
+  "Ainda não há dados de precisão disponíveis.";
+};
+$("aiStatus").onclick=()=>{
+ $("aiOutput").textContent="Estado atual: "+Object.keys(shares).length+" registro(s) no banco. O assistente local não envia dados a um serviço externo.";
+};
+$("refreshData").onclick=()=>updateDashboard();
+
+/* AUTH STATE */
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ if(unsubscribeShares){unsubscribeShares();unsubscribeShares=null}
+ if(unsubscribeCameras){unsubscribeCameras();unsubscribeCameras=null}
+ if(!user){
+  stopLocalWatch();
+  showOnly("authScreen");
+  return;
+ }
+ if(user.uid===ADMIN_UID){
+  showOnly("adminScreen");
+  $("securityUid").textContent="UID validado";
+  document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page==="map"));
+  document.querySelectorAll(".section").forEach(sec=>sec.classList.remove("active"));
+  $("page-map").classList.add("active");
+  initGlobes();
+  startAdminListener();
+ }else{
+  showOnly("clientScreen");
+  subscribeCameraCatalog();
+  $("clientEmail").textContent=user.email||"Conta conectada";
+  message("shareStatus","Compartilhamento desligado. Inicie manualmente se desejar.");
+  stopLocalWatch();
+ }
+});
+window.addEventListener("beforeunload",()=>{
+ if(watchId!==null && navigator.geolocation){
+  navigator.geolocation.clearWatch(watchId);
+ }
+});
+</script>
+</body>
+</html>
