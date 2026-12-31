@@ -342,10 +342,19 @@ html,body{min-height:100%;background:#050914;color:var(--orbit-white)}
  .section:not(#page-map).active{padding:80px 12px 90px;}.section:not(#page-map).active .page-head{gap:10px}
 }
 
+
+.lang-switch{position:fixed;right:18px;top:14px;z-index:99999;display:flex;gap:4px;padding:4px;background:#101923eF;border:1px solid #35d9dc66;border-radius:10px;box-shadow:0 6px 24px #0008}
+.lang-switch button{border:0;border-radius:7px;padding:7px 10px;background:transparent;color:#dcebf4;font-weight:700;font-size:12px}
+.lang-switch button.active{background:#35b9d5;color:#06131b}
+@media(max-width:600px){.lang-switch{top:8px;right:8px}.lang-switch button{padding:6px 8px}}
 </style>
 </head>
 
 <body>
+<div class="lang-switch" role="group" aria-label="Language / Idioma">
+ <button type="button" id="langPT" class="active" aria-pressed="true">PT</button>
+ <button type="button" id="langEN" aria-pressed="false">EN</button>
+</div>
 
 <!-- LOGIN -->
 <section id="authScreen" class="auth-screen">
@@ -1487,5 +1496,24 @@ window.addEventListener("beforeunload",()=>{
  }
 });
 </script>
+
+<script>
+(()=>{
+const dict={
+'Acesse sua conta':'Sign in to your account','Entre para acessar seu portal de localização.':'Sign in to access your location portal.','E-mail':'Email','Senha':'Password','Entrar com e-mail':'Sign in with email','Criar conta':'Create account','Continuar com Google':'Continue with Google','O compartilhamento de localização é opcional. Nenhuma localização é enviada antes da autorização do usuário.':'Location sharing is optional. No location is sent before the user gives permission.','Sair':'Sign out','SEU ESPAÇO':'YOUR SPACE','Minha localização':'My location','Mapa':'Map','Câmeras':'Cameras','Privacidade':'Privacy','Você controla seus compartilhamentos e acessa apenas transmissões públicas.':'You control your sharing and access public broadcasts only.','Compartilhamento de localização':'Location sharing','Você controla quando sua localização é compartilhada.':'You control when your location is shared.','Nome de exibição':'Display name','Digite seu nome ou apelido':'Enter your name or nickname','Iniciar compartilhamento':'Start sharing','Parar compartilhamento':'Stop sharing','Compartilhamento desligado.':'Sharing is off.','Mapa global':'Global map','Explore ruas, avenidas, bairros, cidades, estados, países e continentes. Os nomes aparecem conforme a cobertura cartográfica e o nível de zoom. Este mapa não mostra a localização de outras pessoas.':'Explore streets, avenues, neighborhoods, cities, states, countries, and continents. Labels depend on map coverage and zoom level. This map does not show other people’s locations.','Satélite + nomes':'Satellite + labels','Ruas + nomes':'Streets + labels','Ativar edifícios 3D':'Enable 3D buildings','Visão global':'Global view','Pesquisar':'Search','Localizar':'Locate','Central de segurança':'Security Center','Políticas de acesso, privacidade e proteção dos compartilhamentos do ORBIT-TRACKER.':'Access, privacy, and sharing protection policies for ORBIT-TRACKER.','ACESSO ADMINISTRATIVO':'ADMINISTRATIVE ACCESS','UID autorizado':'Authorized UID','Verificação da sessão':'Session verification','Somente a conta administrativa configurada pode consultar a lista global de compartilhamentos.':'Only the configured administrator account can view the global sharing list.','PRIVACIDADE':'PRIVACY','Consentimento obrigatório':'Consent required','Rastreamento oculto':'Hidden tracking','Bloqueado':'Blocked','Controle do cliente':'User control','Iniciar / parar':'Start / stop','A localização só pode ser enviada após autorização explícita no dispositivo.':'Location can only be sent after explicit permission on the device.','Regras de uso e proteção':'Usage and protection rules','01 · Acesso':'01 · Access','Não compartilhar contas ou senhas':'Do not share accounts or passwords','02 · Consentimento':'02 · Consent','Localização somente com autorização explícita':'Location only with explicit permission','03 · Controle':'03 · Control','O usuário pode pausar ou encerrar a qualquer momento':'Users can pause or stop sharing at any time','04 · Privacidade':'04 · Privacy','Não tentar localizar terceiros sem permissão':'Do not try to locate others without permission','05 · Câmeras':'05 · Cameras','Somente transmissões públicas autorizadas':'Authorized public broadcasts only','06 · Dados':'06 · Data','Não divulgar posições, nomes ou informações de outras pessoas':'Do not disclose other people’s locations, names, or information','07 · Uso da plataforma':'07 · Platform use','Proibido assédio, perseguição ou vigilância indevida':'Harassment, stalking, and improper surveillance are prohibited','08 · Segurança':'08 · Security','Comunicar acessos suspeitos ao administrador':'Report suspicious access to the administrator','Checklist de segurança':'Security checklist','Confirme estes pontos antes de disponibilizar o site:':'Confirm these points before making the site available:','As permissões e os acessos foram revisados.':'Permissions and access have been reviewed.','Os usuários entendem quando a localização está sendo compartilhada.':'Users understand when their location is being shared.','Cliente consegue parar o próprio compartilhamento.':'Users can stop their own sharing.','As câmeras exibidas são públicas e autorizadas.':'Displayed cameras are public and authorized.','Nenhuma localização é coletada sem permissão explícita.':'No location is collected without explicit permission.','Configurações':'Settings','Preferências do painel':'Dashboard preferences','Atualização de dados':'Data updates','Tempo real via Firebase':'Real-time via Firebase','Globo 3D / Satélite + nomes / Ruas':'3D globe / Satellite + labels / Streets','Feeds públicos autorizados':'Authorized public feeds','Somente sessão atual':'Current session only','Coleta oculta':'Hidden collection','Desativada':'Disabled','Atualizar painel':'Refresh dashboard','Clientes':'Users','Dispositivos':'Devices','Locais':'Places','Análises':'Analytics','Histórico':'History','Avisos':'Alerts','Segurança':'Security','Central de operações':'Operations center','VISÃO PLANETÁRIA':'PLANETARY VIEW','SISTEMA ATIVO':'SYSTEM ACTIVE','Camadas do mapa':'Map layers','Nomes geográficos: ligados':'Geographic labels: on','Compartilhamentos':'Shares','ATIVOS':'ACTIVE','Mapa pronto para navegação':'Map ready for navigation','Aguardando dados autorizados.':'Waiting for authorized data.','Transmissões ao vivo':'Live broadcasts','Escolha uma coleção para ver as câmeras públicas que estão transmitindo.':'Choose a collection to view public cameras that are broadcasting.','Análises':'Analytics','Registros atuais':'Current records','Precisão média':'Average accuracy','Atualizados recentemente':'Recently updated','Com dados válidos':'With valid data','Resumo':'Summary','Aguardando registros.':'Waiting for records.','Notificações':'Notifications','Nenhum evento registrado.':'No events recorded.'
+};
+const pairs=Object.entries(dict).sort((a,b)=>b[0].length-a[0].length);
+let lang='pt';
+function translateText(t,to){let out=t;for(const [pt,en] of pairs){const from=to==='en'?pt:en;const repl=to==='en'?en:pt;if(out.includes(from))out=out.split(from).join(repl);}return out;}
+function apply(to){lang=to;document.documentElement.lang=to==='en'?'en':'pt-BR';
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){if(!n.parentElement.closest('.lang-switch,script,style'))n.nodeValue=translateText(n.nodeValue,to);}
+ document.querySelectorAll('input[placeholder],textarea[placeholder],button[title]').forEach(el=>{if(el.dataset.ptPlaceholder===undefined)el.dataset.ptPlaceholder=el.placeholder||'';if(el.dataset.ptTitle===undefined)el.dataset.ptTitle=el.title||'';el.placeholder=translateText(el.dataset.ptPlaceholder,to);el.title=translateText(el.dataset.ptTitle,to);});
+ document.getElementById('langPT').classList.toggle('active',to==='pt');document.getElementById('langEN').classList.toggle('active',to==='en');document.getElementById('langPT').setAttribute('aria-pressed',String(to==='pt'));document.getElementById('langEN').setAttribute('aria-pressed',String(to==='en'));try{localStorage.setItem('orbit-language',to)}catch(e){}
+}
+document.getElementById('langPT').addEventListener('click',()=>apply('pt'));document.getElementById('langEN').addEventListener('click',()=>apply('en'));
+try{const saved=localStorage.getItem('orbit-language');if(saved==='en')apply('en')}catch(e){}
+})();
+</script>
+
 </body>
 </html>
