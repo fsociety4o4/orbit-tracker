@@ -792,16 +792,34 @@ function createGlobe(elementId){
    imageryProvider:false,terrainProvider:new Cesium.EllipsoidTerrainProvider()
   });
   const layers=viewer.imageryLayers;
-  const satellite=layers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
-   url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",credit:"Imagery © Esri"
+  const satelliteProvider=new Cesium.UrlTemplateImageryProvider({
+   url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+   maximumLevel:19,credit:"Imagery © Esri"
+  });
+  const satellite=layers.addImageryProvider(satelliteProvider);
+  // Base cartográfica de reserva: evita mosaicos cinzentos quando o provedor
+  // de imagens não possui cobertura em determinado nível de zoom.
+  const osm=layers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+   url:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",maximumLevel:19,
+   credit:"© OpenStreetMap contributors"
   }));
+  osm.show=false;
   const labels=layers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
    url:"https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",credit:"Labels © Esri"
   }));
   const transport=layers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
    url:"https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",credit:"Transport © Esri"
   }));
-  viewer._orbitLayers={satellite,labels,transport};
+  viewer._orbitLayers={satellite,labels,transport,osm};
+  viewer._orbitHybridFallback=false;
+  satelliteProvider.errorEvent.addEventListener(function(){
+   if(viewer.isDestroyed() || viewer._orbitHybridFallback)return;
+   viewer._orbitHybridFallback=true;
+   satellite.show=false;labels.show=false;transport.show=false;osm.show=true;
+   viewer.scene.requestRender();
+   const status=$(elementId==='globeLarge'?'mapStatus':'clientMapStatus');
+   if(status)status.textContent='Imagens de satélite indisponíveis neste zoom/região; mapa de ruas OpenStreetMap ativado como alternativa.';
+  });
   viewer.scene.globe.enableLighting=true;
   viewer.scene.mode=Cesium.SceneMode.SCENE3D;
   viewer.scene.fog.enabled=true;
@@ -904,15 +922,12 @@ function setMapStyle(viewer,mode){
   l.satellite.show=false;
   l.labels.show=false;
   l.transport.show=false;
-  if(!viewer._orbitStreet){
-   viewer._orbitStreet=viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
-    url:"https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",credit:"Street map © Esri"
-   }));
-  }
-  viewer._orbitStreet.show=true;
-  viewer.imageryLayers.raiseToTop(viewer._orbitStreet);
+  l.osm.show=true;
  }else{
-  if(viewer._orbitStreet)viewer._orbitStreet.show=false;
+  l.osm.show=!!viewer._orbitHybridFallback;
+  l.satellite.show=!viewer._orbitHybridFallback;
+  l.labels.show=!viewer._orbitHybridFallback;
+  l.transport.show=!viewer._orbitHybridFallback;
  }
  viewer.scene.requestRender();
 }
