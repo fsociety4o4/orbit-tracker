@@ -437,25 +437,18 @@ html,body{min-height:100%;background:#050914;color:var(--orbit-white)}
         </div>
       </section>
       <section id="client-page-cameras" class="client-tab">
-    <div class="client-card" id="clientCamerasPanel">
-      <div class="small">PUBLIC WORLD CAMERAS</div>
-      <h2>Câmeras públicas pelo mundo</h2>
-      <p class="muted">Veja transmissões que seus operadores disponibilizam publicamente e permitem incorporar. A lista é alimentada pelo administrador; não exibimos câmeras privadas ou feeds sem autorização.</p>
-      <div class="form-grid">
-        <input id="cameraSearch" class="field" placeholder="Pesquisar cidade, país ou câmera">
-        <select id="cameraContinent" class="field"><option value="">Todos os continentes</option><option>África</option><option>Ásia</option><option>Europa</option><option>América do Norte</option><option>América do Sul</option><option>Oceania</option><option>Antártida</option></select>
-      </div>
-      <div id="cameraGallery" class="camera-grid"><div class="empty">Carregando câmeras públicas...</div></div>
-      <div class="public-camera-directories">
-        <div class="eyebrow">EXPLORAR OUTRAS TRANSMISSÕES PÚBLICAS</div>
-        <a class="directory-card" href="https://www.windy.com/webcams" target="_blank" rel="noopener"><b>Windy Webcams</b><span>Mapa de webcams públicas por região ↗</span></a>
-        <a class="directory-card" href="https://www.skylinewebcams.com/en/live-cams-category/live-web-cams.html" target="_blank" rel="noopener"><b>SkylineWebcams</b><span>Câmeras públicas de cidades e pontos turísticos ↗</span></a>
-        <a class="directory-card" href="https://www.earthcam.com/" target="_blank" rel="noopener"><b>EarthCam</b><span>Webcams públicas de diversos países ↗</span></a>
-        <a class="directory-card" href="https://explore.org/livecams" target="_blank" rel="noopener"><b>Explore.org</b><span>Transmissões públicas de natureza e animais ↗</span></a>
-      </div>
-      <p class="small" style="margin-top:12px">O ORBIT reúne transmissões públicas que permitem incorporação e também direciona para catálogos externos. Não existe um catálogo universal de todas as câmeras do mundo; câmeras privadas, feeds protegidos ou sem autorização não são acessados.</p>
-    </div>
-
+        <div class="client-card" id="clientCamerasPanel">
+          <div class="small">ORBIT LIVE · CÂMERAS PÚBLICAS</div>
+          <h2>Transmissões ao vivo</h2>
+          <p class="muted">Escolha uma coleção para ver as câmeras públicas que estão transmitindo. A disponibilidade é atualizada pelos próprios provedores.</p>
+          <div class="public-camera-directories">
+            <a class="directory-card" href="https://overlookcams.com/webcams/" target="_blank" rel="noopener"><b>🌍 Câmeras ao vivo pelo mundo</b><span>Galeria pública com transmissões verificadas periodicamente · Abrir câmeras</span></a>
+            <a class="directory-card" href="https://www.skylinewebcams.com/en/live-cams-category/live-web-cams.html" target="_blank" rel="noopener"><b>🏙️ Cidades, praias e pontos turísticos</b><span>Transmissões públicas ao vivo · Abrir câmeras</span></a>
+            <a class="directory-card" href="https://explore.org/livecams" target="_blank" rel="noopener"><b>🐾 Natureza e animais</b><span>Câmeras públicas de natureza · Abrir transmissões</span></a>
+            <a class="directory-card" href="https://www.earthcam.com/" target="_blank" rel="noopener"><b>🌐 Paisagens e cidades</b><span>Webcams públicas de diversos lugares · Abrir câmeras</span></a>
+          </div>
+          <p class="small" style="margin-top:12px">As câmeras são fornecidas pelos respectivos operadores. Algumas transmissões podem ficar temporariamente offline ou não permitir reprodução incorporada no ORBIT. Não são exibidas câmeras privadas, protegidas ou sem autorização.</p>
+        </div>
       </section>
       <section id="client-page-privacy" class="client-tab">
     <div class="client-card">
@@ -614,23 +607,16 @@ html,body{min-height:100%;background:#050914;color:var(--orbit-white)}
       <!-- PUBLIC CAMERAS -->
       <section id="page-cameras" class="section">
         <h1 class="page-title">Câmeras públicas</h1>
-        <p class="muted small">Cadastre somente transmissões públicas cuja incorporação seja autorizada pelo operador ou provedor.</p>
+        <p class="muted small">Catálogos de transmissões públicas. Abra uma coleção para ver somente as câmeras disponibilizadas pelos operadores.</p>
         <div class="panel">
-          <h2>Adicionar transmissão pública</h2>
-          <div class="form-grid">
-            <div><label class="small">Nome da câmera</label><input id="newCameraName" class="field" maxlength="80" placeholder="Ex.: Praia de Copacabana"></div>
-            <div><label class="small">Provedor</label><select id="newCameraProvider" class="field"><option value="SkylineWebcams">SkylineWebcams</option><option value="YouTube">YouTube</option></select></div>
-            <div><label class="small">Cidade</label><input id="newCameraCity" class="field" maxlength="60" placeholder="Rio de Janeiro"></div>
-            <div><label class="small">País</label><input id="newCameraCountry" class="field" maxlength="60" placeholder="Brasil"></div>
-            <div><label class="small">Continente</label><select id="newCameraContinent" class="field"><option>América do Sul</option><option>América do Norte</option><option>Europa</option><option>África</option><option>Ásia</option><option>Oceania</option><option>Antártida</option></select></div>
-            <div><label class="small">URL oficial de incorporação (embed)</label><input id="newCameraEmbed" class="field" type="url" placeholder="https://..."></div>
+          <div class="public-camera-directories">
+            <a class="directory-card" href="https://overlookcams.com/webcams/" target="_blank" rel="noopener"><b>🌍 Câmeras ao vivo pelo mundo</b><span>Lista pública com estado das transmissões atualizado periodicamente</span></a>
+            <a class="directory-card" href="https://www.skylinewebcams.com/en/live-cams-category/live-web-cams.html" target="_blank" rel="noopener"><b>🏙️ Cidades, praias e pontos turísticos</b><span>Transmissões públicas ao vivo</span></a>
+            <a class="directory-card" href="https://explore.org/livecams" target="_blank" rel="noopener"><b>🐾 Natureza e animais</b><span>Câmeras públicas de natureza e vida selvagem</span></a>
+            <a class="directory-card" href="https://www.earthcam.com/" target="_blank" rel="noopener"><b>🌐 Paisagens e cidades</b><span>Webcams públicas de diversos lugares</span></a>
           </div>
-          <label class="small">Página oficial da câmera (opcional)</label><input id="newCameraSource" class="field" type="url" placeholder="https://site-oficial-da-camera...">
-          <div class="action-row"><button id="addCameraBtn" class="btn primary">Adicionar câmera</button></div>
-          <div id="cameraAdminStatus" class="status"></div>
-          <div class="notice">Por segurança, são aceitos apenas embeds HTTPS de provedores permitidos: SkylineWebcams e YouTube NoCookie. Não cole IPs de câmeras, links RTSP, endereços privados ou câmeras sem autorização.</div>
+          <p class="small" style="margin-top:12px">Não é necessário cadastrar URLs. O ORBIT direciona para os catálogos oficiais, que controlam quais transmissões estão ativas. A reprodução pode depender do provedor.</p>
         </div>
-        <div class="panel" style="margin-top:14px"><h2>Transmissões cadastradas</h2><div id="adminCameraList" class="camera-grid"><div class="empty">Nenhuma câmera cadastrada.</div></div></div>
       </section>
 
       <!-- ANALYTICS -->
