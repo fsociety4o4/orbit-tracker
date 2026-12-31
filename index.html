@@ -667,13 +667,31 @@ html,body{min-height:100%;background:#050914;color:var(--orbit-white)}
 
       <!-- SECURITY -->
       <section id="page-security" class="section">
-        <h1 class="page-title">Segurança</h1>
-        <div class="panel">
-          <h2>Autenticação administrativa</h2>
-          <div class="metric-line"><span>Administrador autorizado</span><strong>UID restrito</strong></div>
-          <div class="metric-line"><span>Verificação no navegador</span><strong id="securityUid">--</strong></div>
-          <div class="metric-line"><span>Leitura dos dados</span><strong>Controlada pelas regras Firebase</strong></div>
-          <div class="notice">A interface verifica o UID, mas a proteção real depende das regras de segurança do Firebase Realtime Database.</div>
+        <h1 class="page-title">Central de segurança</h1>
+        <p class="muted small">Políticas de acesso, privacidade e proteção dos compartilhamentos do ORBIT-TRACKER.</p>
+        <div class="grid-cards" style="margin-bottom:16px">
+          <div class="panel"><div class="eyebrow">ACESSO ADMINISTRATIVO</div><h2>UID autorizado</h2><div class="metric-line"><span>Verificação da sessão</span><strong id="securityUid">--</strong></div><p class="muted small">Somente a conta administrativa configurada pode consultar a lista global de compartilhamentos.</p></div>
+          <div class="panel"><div class="eyebrow">PRIVACIDADE</div><h2>Consentimento obrigatório</h2><div class="metric-line"><span>Rastreamento oculto</span><strong>Bloqueado</strong></div><div class="metric-line"><span>Controle do cliente</span><strong>Iniciar / parar</strong></div><p class="muted small">A localização só pode ser enviada após autorização explícita no dispositivo.</p></div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <h2>Regras de uso e proteção</h2>
+          <div class="metric-line"><span>01 · Acesso</span><strong>Não compartilhar contas ou senhas</strong></div>
+          <div class="metric-line"><span>02 · Consentimento</span><strong>Localização somente com autorização explícita</strong></div>
+          <div class="metric-line"><span>03 · Controle</span><strong>O usuário pode pausar ou encerrar a qualquer momento</strong></div>
+          <div class="metric-line"><span>04 · Privacidade</span><strong>Não tentar localizar terceiros sem permissão</strong></div>
+          <div class="metric-line"><span>05 · Câmeras</span><strong>Somente transmissões públicas autorizadas</strong></div>
+          <div class="metric-line"><span>06 · Dados</span><strong>Não divulgar posições, nomes ou informações de outras pessoas</strong></div>
+          <div class="metric-line"><span>07 · Uso da plataforma</span><strong>Proibido assédio, perseguição ou vigilância indevida</strong></div>
+          <div class="metric-line"><span>08 · Segurança</span><strong>Comunicar acessos suspeitos ao administrador</strong></div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <h2>Checklist de segurança</h2>
+          <p class="small muted">Confirme estes pontos antes de disponibilizar o site:</p>
+          <label class="check-row"><input type="checkbox"> As permissões e os acessos foram revisados.</label>
+          <label class="check-row"><input type="checkbox"> Os usuários entendem quando a localização está sendo compartilhada.</label>
+          <label class="check-row"><input type="checkbox"> Cliente consegue parar o próprio compartilhamento.</label>
+          <label class="check-row"><input type="checkbox"> As câmeras exibidas são públicas e autorizadas.</label>
+          <label class="check-row"><input type="checkbox"> Nenhuma localização é coletada sem permissão explícita.</label>
         </div>
       </section>
 
