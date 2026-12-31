@@ -425,7 +425,7 @@ html,body{min-height:100%;background:#050914;color:var(--orbit-white)}
           <div class="map-tools">
             <button class="btn primary" id="clientMapHybrid">Satélite + nomes</button>
             <button class="btn" id="clientMapStreets">Ruas + nomes</button>
-            <button class="btn" id="clientMap3DBuildings">3D urbano: ligado</button>
+            <button class="btn" id="clientMap3DBuildings">Ativar edifícios 3D</button>
             <button class="btn" id="clientMapHome">Visão global</button>
           </div>
           <div class="map-tools">
@@ -433,7 +433,7 @@ html,body{min-height:100%;background:#050914;color:var(--orbit-white)}
             <button class="btn" id="clientMapSearchBtn">Pesquisar</button>
           </div>
           <div id="clientMapCanvas" aria-label="Mapa global"></div>
-          <p class="small" id="clientMapStatus" style="margin-top:10px">Ruas, vias e nomes geográficos disponíveis conforme a escala e a cobertura do mapa.</p>
+          <p class="small" id="clientMapStatus" style="margin-top:10px">No modo Ruas, os nomes vêm da mesma camada cartográfica das vias para evitar rótulos duplicados ou desalinhados. A precisão e a cobertura dependem dos dados disponíveis na região.</p>
         </div>
       </section>
       <section id="client-page-cameras" class="client-tab">
@@ -543,12 +543,12 @@ html,body{min-height:100%;background:#050914;color:var(--orbit-white)}
               <div class="rail-title-row"><div><div class="eyebrow">MAP LAYERS</div><div class="rail-heading">Camadas do mapa</div></div><span class="panel-signal">01</span></div>
               <button class="map-style selected" data-target="globeLarge" data-style="hybrid"><span>◉</span> Satélite + nomes</button>
               <button class="map-style" data-target="globeLarge" data-style="streets"><span>▤</span> Ruas e vias</button>
-              <button id="map3DBuildings" class="rail-action"><span>▦</span> 3D urbano: ligado</button>
+              <button id="map3DBuildings" class="rail-action"><span>▦</span> Ativar edifícios 3D</button>
               <div class="rail-separator"></div>
               <div class="rail-heading">VISUALIZAÇÃO</div>
               <button id="mapZoomHome" class="rail-action"><span>⌂</span> Visão global</button>
               <button id="mapToggleLabels" class="rail-action"><span>Aa</span> Nomes geográficos</button>
-              <p class="rail-note">A disponibilidade de ruas e nomes depende da cobertura cartográfica e do nível de zoom.</p>
+              <p class="rail-note">Edifícios 3D dependem da cobertura de dados e do serviço Cesium ion. Aproxime-se de uma cidade para visualizá-los.</p>
             </aside>
             <aside class="map-live-panel glass-panel">
               <div class="rail-title-row"><div><div class="eyebrow">LIVE MONITORING</div><div class="rail-heading">Compartilhamentos</div></div><span class="panel-signal pulse">●</span></div>
@@ -808,8 +808,8 @@ function createGlobe(elementId){
   viewer._orbitBuildings=null;
   viewer._orbitBuildingsLoading=false;
   viewer._orbitBuildingsError=false;
-  // Edifícios 3D reais do OpenStreetMap via Cesium ion (quando disponíveis na região).
-  loadOrbitBuildings(viewer);
+  // A camada de edifícios é carregada somente quando o usuário ativa o modo 3D.
+  // Isso evita falhas silenciosas durante a abertura do mapa e reduz requisições.
   viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(-45,-14,23000000)});
   setMapStyle(viewer,"hybrid");
   return viewer;
@@ -817,54 +817,70 @@ function createGlobe(elementId){
 }
 
 async function loadOrbitBuildings(viewer){
- if(!viewer || viewer._orbitBuildingsLoading || viewer._orbitBuildings || viewer._orbitBuildingsError)return;
+ if(!viewer || viewer._orbitBuildingsLoading || viewer._orbitBuildings)return !!viewer?._orbitBuildings;
  viewer._orbitBuildingsLoading=true;
  try{
-  if(typeof Cesium.createOsmBuildingsAsync!=="function")throw new Error("Camada 3D indisponível nesta versão do Cesium.");
+  if(typeof Cesium.createOsmBuildingsAsync!=="function")throw new Error("Esta versão do Cesium não oferece a camada OSM Buildings.");
   const buildings=await Cesium.createOsmBuildingsAsync();
-  if(viewer.isDestroyed()){buildings.destroy();return;}
+  if(viewer.isDestroyed()){buildings.destroy();return false;}
   viewer._orbitBuildings=viewer.scene.primitives.add(buildings);
   viewer._orbitBuildings.show=true;
   viewer.scene.requestRender();
+  return true;
  }catch(error){
   viewer._orbitBuildingsError=true;
   console.warn("Camada de edifícios 3D não carregada:",error);
+  return false;
  }finally{viewer._orbitBuildingsLoading=false;}
 }
-function toggleOrbitBuildings(viewer,button,statusId){
+function zoomFor3DBuildings(viewer){
  if(!viewer)return;
- if(!viewer._orbitBuildings && !viewer._orbitBuildingsError){
-  loadOrbitBuildings(viewer).then(()=>{
-   if(viewer._orbitBuildings){viewer._orbitBuildings.show=true;if(button)button.textContent="3D urbano: ligado";}
-   else if(statusId)message(statusId,"A camada de edifícios 3D não carregou. Verifique a conexão e a disponibilidade do serviço Cesium ion.");
-  });
+ const c=viewer.camera.positionCartographic;
+ const height=Math.max(2500,Math.min(c.height,28000));
+ // Edifícios só ficam visíveis em escala urbana; mantém o centro atual do mapa.
+ viewer.camera.flyTo({destination:Cesium.Cartesian3.fromRadians(c.longitude,c.latitude,height),
+  orientation:{heading:viewer.camera.heading,pitch:Cesium.Math.toRadians(-48),roll:0},duration:1.2});
+}
+async function toggleOrbitBuildings(viewer,button,statusId){
+ if(!viewer){if(statusId)message(statusId,"O mapa ainda está carregando. Aguarde e tente novamente.");return;}
+ if(viewer._orbitBuildings){
+  viewer._orbitBuildings.show=!viewer._orbitBuildings.show;
+  if(button)button.textContent=viewer._orbitBuildings.show?"3D urbano: ligado":"Ativar edifícios 3D";
+  if(viewer._orbitBuildings.show)zoomFor3DBuildings(viewer);
+  viewer.scene.requestRender();
+  if(statusId)message(statusId,viewer._orbitBuildings.show?"Edifícios 3D ativados. Aproxime-se de uma área urbana para visualizar os prédios disponíveis.":"Edifícios 3D desativados.");
   return;
  }
- if(!viewer._orbitBuildings){if(statusId)message(statusId,"Edifícios 3D indisponíveis no momento.");return;}
- viewer._orbitBuildings.show=!viewer._orbitBuildings.show;
- if(button)button.textContent=viewer._orbitBuildings.show?"3D urbano: ligado":"3D urbano: desligado";
- viewer.scene.requestRender();
+ if(button){button.disabled=true;button.textContent="Carregando 3D…";}
+ if(statusId)message(statusId,"Carregando edifícios 3D. Isso pode levar alguns segundos…");
+ const loaded=await loadOrbitBuildings(viewer);
+ if(button){button.disabled=false;button.textContent=loaded?"3D urbano: ligado":"Tentar 3D novamente";}
+ if(loaded){zoomFor3DBuildings(viewer);if(statusId)message(statusId,"Edifícios 3D ativados. A cobertura varia conforme a cidade e o nível de zoom.");}
+ else if(statusId)message(statusId,"Não foi possível carregar os edifícios 3D. A camada usa o serviço Cesium ion; confira a conexão e a disponibilidade do serviço. O mapa 2D continua funcionando.");
 }
 function setMapStyle(viewer,mode){
  if(!viewer||!viewer._orbitLayers)return;
  const l=viewer._orbitLayers;
+ // No modo satélite, as camadas de referência Esri ficam sobre a imagem.
+ // No modo ruas, usamos somente o mapa de ruas completo: sobrepor rótulos
+ // de outro serviço pode duplicar nomes e fazê-los parecer deslocados.
  l.satellite.show=mode==="hybrid";
  l.labels.show=mode==="hybrid";
  l.transport.show=mode==="hybrid";
  if(mode==="streets"){
   l.satellite.show=false;
-  // Keep geographic labels and road-name overlays visible over the street basemap.
-  l.labels.show=true;
-  l.transport.show=true;
-  if(viewer._orbitStreet)viewer.imageryLayers.remove(viewer._orbitStreet,false);
-  viewer._orbitStreet=viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
-   url:"https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",credit:"Street map © Esri"
-  }));
-  // Put the street basemap below the reference labels so names remain legible.
-  const baseIndex=viewer.imageryLayers.indexOf(viewer._orbitStreet);
-  viewer.imageryLayers.raiseToTop(l.labels);
-  viewer.imageryLayers.raiseToTop(l.transport);
- }else if(viewer._orbitStreet){viewer.imageryLayers.remove(viewer._orbitStreet,false);viewer._orbitStreet=null;}
+  l.labels.show=false;
+  l.transport.show=false;
+  if(!viewer._orbitStreet){
+   viewer._orbitStreet=viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+    url:"https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",credit:"Street map © Esri"
+   }));
+  }
+  viewer._orbitStreet.show=true;
+  viewer.imageryLayers.raiseToTop(viewer._orbitStreet);
+ }else{
+  if(viewer._orbitStreet)viewer._orbitStreet.show=false;
+ }
  viewer.scene.requestRender();
 }
 document.querySelectorAll(".map-style").forEach(btn=>btn.addEventListener("click",()=>{
