@@ -288,6 +288,50 @@ html,body{min-height:100%;background:#050914;color:var(--orbit-white)}
 .section:not(#page-map).active .btn{border-radius:4px}
 @media(max-width:900px){.top-meta{display:none}.map-top-overlay{right:288px}.map-right-stack{width:235px}.map-bottom-status{right:286px}}
 @media(max-width:700px){
+ /* Mobile-first map controls */
+ html,body{width:100%;min-height:100%;overscroll-behavior:none}
+ button,.map-search input{touch-action:manipulation}
+ .orbit-topbar{height:58px;padding:0 10px;position:relative;z-index:30}
+ .top-logout{min-height:40px;min-width:54px}
+ .orbit-sidebar{z-index:35;padding-bottom:calc(5px + env(safe-area-inset-bottom));bottom:calc(7px + env(safe-area-inset-bottom));}
+ #page-map.active{z-index:10}
+ .map-canvas-wrap{height:100dvh;min-height:100dvh}
+ .map-top-overlay{top:calc(66px + env(safe-area-inset-top));left:8px;right:8px;display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:10px;border-radius:12px;background:rgba(5,13,26,.88);backdrop-filter:blur(14px)}
+ .map-heading-copy{min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ .map-heading-copy .eyebrow{margin:0;font-size:8px}
+ .map-heading-copy strong{font-size:11px}
+ .map-heading-copy .map-live-dot{display:inline;font-size:8px;margin-left:auto}
+ .map-search{width:100%;display:flex;gap:6px}
+ .map-search input{height:44px;min-width:0;flex:1;font-size:14px;padding:10px 12px 10px 34px;border-radius:8px}
+ .search-symbol{top:10px;left:9px}
+ .map-search .btn{height:44px;min-width:88px;padding:0 12px;font-size:10px;border-radius:8px}
+ .map-right-stack{display:none;position:absolute;left:8px;right:8px;top:auto;bottom:calc(146px + env(safe-area-inset-bottom));width:auto;max-height:48dvh;overflow:auto;gap:8px;z-index:18;padding:0 0 4px;pointer-events:auto}
+ .map-right-stack.mobile-open{display:flex}
+ .map-control-rail,.map-live-panel{width:100%;padding:13px;border-radius:12px;background:rgba(5,14,28,.94);backdrop-filter:blur(16px)}
+ .map-style,.rail-action{min-height:43px;font-size:12px;padding:11px 10px;margin:4px 0;border-radius:8px}
+ .rail-heading{font-size:12px}.rail-note{font-size:10px;line-height:1.45}
+ .map-live-total strong{font-size:25px}.map-live-row{padding:10px 0}.map-live-info strong{font-size:11px}.map-live-info small,.map-live-state{font-size:9px}
+ .map-quickbar{left:8px;right:8px;bottom:calc(82px + env(safe-area-inset-bottom));overflow-x:auto;justify-content:flex-start;gap:5px;padding:7px;border-radius:12px;scrollbar-width:none}
+ .map-quickbar::-webkit-scrollbar{display:none}
+ .quick-action{flex:1 0 54px;min-width:54px;width:54px;height:56px;min-height:56px;gap:4px;border-radius:9px}
+ .quick-action span{width:29px;height:29px;font-size:17px}.quick-action small{font-size:7px;white-space:nowrap}
+ .map-bottom-status{left:10px;right:10px;bottom:calc(148px + env(safe-area-inset-bottom));font-size:8px;letter-spacing:.3px;line-height:1.5;gap:3px}
+ .map-coordinate-label{display:none}
+ .section:not(#page-map).active{padding:72px 12px calc(92px + env(safe-area-inset-bottom));}
+ .section:not(#page-map).active .page-head{gap:10px;flex-wrap:wrap}
+ .section:not(#page-map).active .page-title{font-size:20px}
+ .panel,.stat{overflow-wrap:anywhere}
+ .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .table-wrap table{min-width:620px}
+}
+@media(max-width:390px){
+ .map-heading-copy .map-live-dot{display:none}
+ .map-search .btn{min-width:76px;padding:0 8px}
+ .map-bottom-status{font-size:7px}
+ .orbit-sidebar .nav{width:53px;min-width:53px}
+} 
+@media(min-width:701px){#mapMobilePanelToggle{display:none}}
+@media(max-width:700px){
  .orbit-topbar{height:64px;padding:0 12px}.brand-wrap{min-width:0;gap:9px}.brand-mark{width:29px;height:29px;font-size:17px}.brand-wrap .brand{font-size:14px;letter-spacing:1.8px}.brand-sub{font-size:6px;letter-spacing:1.2px}.admin-tag{display:none}.top-logout{padding:8px;font-size:8px}
  .orbit-sidebar{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:65px;padding:5px 7px;display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-radius:12px;gap:3px}
  .orbit-sidebar .nav-label{display:none}.orbit-sidebar .nav{flex:none;width:57px;min-width:57px;height:52px;min-height:52px}.orbit-sidebar .nav-icon{width:24px;height:25px;font-size:17px}.orbit-sidebar .nav-caption{font-size:7px}
@@ -381,6 +425,7 @@ html,body{min-height:100%;background:#050914;color:var(--orbit-white)}
           <div class="map-tools">
             <button class="btn primary" id="clientMapHybrid">Satélite + nomes</button>
             <button class="btn" id="clientMapStreets">Ruas + nomes</button>
+            <button class="btn" id="clientMap3DBuildings">3D urbano: ligado</button>
             <button class="btn" id="clientMapHome">Visão global</button>
           </div>
           <div class="map-tools">
@@ -505,6 +550,7 @@ html,body{min-height:100%;background:#050914;color:var(--orbit-white)}
               <div class="rail-title-row"><div><div class="eyebrow">MAP LAYERS</div><div class="rail-heading">Camadas do mapa</div></div><span class="panel-signal">01</span></div>
               <button class="map-style selected" data-target="globeLarge" data-style="hybrid"><span>◉</span> Satélite + nomes</button>
               <button class="map-style" data-target="globeLarge" data-style="streets"><span>▤</span> Ruas e vias</button>
+              <button id="map3DBuildings" class="rail-action"><span>▦</span> 3D urbano: ligado</button>
               <div class="rail-separator"></div>
               <div class="rail-heading">VISUALIZAÇÃO</div>
               <button id="mapZoomHome" class="rail-action"><span>⌂</span> Visão global</button>
@@ -519,6 +565,7 @@ html,body{min-height:100%;background:#050914;color:var(--orbit-white)}
             </aside>
           </div>
           <div class="map-quickbar glass-panel" aria-label="Atalhos do mapa">
+            <button class="quick-action" id="mapMobilePanelToggle" title="Abrir painel de controles" aria-expanded="false"><span>☷</span><small>PAINEL</small></button>
             <button class="quick-action active" id="mapQuickLayers" title="Camadas"><span>◫</span><small>CAMADAS</small></button>
             <button class="quick-action" id="mapQuickHome" title="Visão global"><span>⌖</span><small>GLOBAL</small></button>
             <button class="quick-action" id="mapQuickLabels" title="Nomes geográficos"><span>⌗</span><small>RÓTULOS</small></button>
@@ -705,6 +752,8 @@ let viewers=[];
 let globe1=null;
 let globe2=null;
 let clientGlobe=null;
+let clientLocationEntity=null;
+let lastLocalPosition=null;
 let globeReady=false;
 
 function message(id,text){$(id).textContent=text}
@@ -766,10 +815,48 @@ function createGlobe(elementId){
   }));
   viewer._orbitLayers={satellite,labels,transport};
   viewer.scene.globe.enableLighting=true;
+  viewer.scene.mode=Cesium.SceneMode.SCENE3D;
+  viewer.scene.fog.enabled=true;
+  viewer.scene.globe.depthTestAgainstTerrain=true;
+  viewer._orbitBuildings=null;
+  viewer._orbitBuildingsLoading=false;
+  viewer._orbitBuildingsError=false;
+  // Edifícios 3D reais do OpenStreetMap via Cesium ion (quando disponíveis na região).
+  loadOrbitBuildings(viewer);
   viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(-45,-14,23000000)});
   setMapStyle(viewer,"hybrid");
   return viewer;
  }catch(e){console.error("Globo não inicializado",e);return null;}
+}
+
+async function loadOrbitBuildings(viewer){
+ if(!viewer || viewer._orbitBuildingsLoading || viewer._orbitBuildings || viewer._orbitBuildingsError)return;
+ viewer._orbitBuildingsLoading=true;
+ try{
+  if(typeof Cesium.createOsmBuildingsAsync!=="function")throw new Error("Camada 3D indisponível nesta versão do Cesium.");
+  const buildings=await Cesium.createOsmBuildingsAsync();
+  if(viewer.isDestroyed()){buildings.destroy();return;}
+  viewer._orbitBuildings=viewer.scene.primitives.add(buildings);
+  viewer._orbitBuildings.show=true;
+  viewer.scene.requestRender();
+ }catch(error){
+  viewer._orbitBuildingsError=true;
+  console.warn("Camada de edifícios 3D não carregada:",error);
+ }finally{viewer._orbitBuildingsLoading=false;}
+}
+function toggleOrbitBuildings(viewer,button,statusId){
+ if(!viewer)return;
+ if(!viewer._orbitBuildings && !viewer._orbitBuildingsError){
+  loadOrbitBuildings(viewer).then(()=>{
+   if(viewer._orbitBuildings){viewer._orbitBuildings.show=true;if(button)button.textContent="3D urbano: ligado";}
+   else if(statusId)message(statusId,"A camada de edifícios 3D não carregou. Verifique a conexão e a disponibilidade do serviço Cesium ion.");
+  });
+  return;
+ }
+ if(!viewer._orbitBuildings){if(statusId)message(statusId,"Edifícios 3D indisponíveis no momento.");return;}
+ viewer._orbitBuildings.show=!viewer._orbitBuildings.show;
+ if(button)button.textContent=viewer._orbitBuildings.show?"3D urbano: ligado":"3D urbano: desligado";
+ viewer.scene.requestRender();
 }
 function setMapStyle(viewer,mode){
  if(!viewer||!viewer._orbitLayers)return;
@@ -803,7 +890,27 @@ function initClientGlobe(){
  if(clientGlobe)return;
  clientGlobe=createGlobe("clientMapCanvas");
  if(!clientGlobe){message("clientMapStatus","Não foi possível carregar o mapa. Verifique sua conexão e tente recarregar a página.");return;}
+ if(lastLocalPosition)updateClientLocationMarker(lastLocalPosition,true);
  setTimeout(()=>clientGlobe?.resize(),180);
+}
+function updateClientLocationMarker(position,center=false){
+ if(!clientGlobe || !position)return;
+ const cartesian=Cesium.Cartesian3.fromDegrees(position.lng,position.lat,0);
+ if(!clientLocationEntity){
+  clientLocationEntity=clientGlobe.entities.add({
+   name:"Minha localização (compartilhada)",
+   position:cartesian,
+   point:{pixelSize:13,color:Cesium.Color.fromCssColorString("#168bff"),outlineColor:Cesium.Color.WHITE,outlineWidth:3,heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY},
+   label:{text:"Você",font:"bold 13px sans-serif",fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.BLACK,outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-24),heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY}
+  });
+ }else{
+  clientLocationEntity.position=cartesian;
+  clientLocationEntity.show=true;
+ }
+ if(center){
+  clientGlobe.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(position.lng,position.lat,1100),duration:1.2});
+ }
+ clientGlobe.scene.requestRender();
 }
 function initGlobes(){
  if(globeReady)return;
@@ -819,9 +926,9 @@ function renderGlobePoints(){
    if(!validRecord(v))return;
    viewer.entities.add({
     name:escapeText(v.nickname||"Cliente"),
-    position:Cesium.Cartesian3.fromDegrees(v.lng,v.lat,100),
+    position:Cesium.Cartesian3.fromDegrees(v.lng,v.lat,0),
     point:{pixelSize:11,color:Cesium.Color.fromCssColorString("#35d9dc"),
-     outlineColor:Cesium.Color.WHITE,outlineWidth:2},
+     outlineColor:Cesium.Color.WHITE,outlineWidth:2,heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY},
     label:{
      text:escapeText(v.nickname||"Cliente"),
      font:"13px sans-serif",
@@ -830,7 +937,9 @@ function renderGlobePoints(){
      outlineWidth:3,
      style:Cesium.LabelStyle.FILL_AND_OUTLINE,
      pixelOffset:new Cesium.Cartesian2(0,-20),
-     distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,5000000)
+     distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,5000000),
+     heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,
+     disableDepthTestDistance:Number.POSITIVE_INFINITY
     }
    });
   });
@@ -870,7 +979,7 @@ async function searchMapPlace(){
   const url='https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:query,format:'jsonv2',limit:'1','accept-language':'pt-BR'});
   const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Busca indisponível');
   const results=await response.json();if(!results.length){message('mapStatus','Local não encontrado.');return;}
-  const place=results[0];globe2?.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(Number(place.lon),Number(place.lat),Math.max(1200,Math.min(900000,Number(place.importance||.1)*3000000)))});
+  const place=results[0];globe2?.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(Number(place.lon),Number(place.lat),Math.max(1800,Math.min(180000,Number(place.importance||.1)*850000))),orientation:{heading:Cesium.Math.toRadians(18),pitch:Cesium.Math.toRadians(-48),roll:0}});
   message('mapStatus',place.display_name||'Local encontrado');
  }catch(e){message('mapStatus','Não foi possível pesquisar: '+e.message);}
 }
@@ -884,7 +993,7 @@ async function searchClientMapPlace(){
   const url='https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:query,format:'jsonv2',limit:'1','accept-language':'pt-BR'});
   const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Busca indisponível');
   const results=await response.json();if(!results.length){message('clientMapStatus','Local não encontrado.');return;}
-  const place=results[0];clientGlobe?.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(Number(place.lon),Number(place.lat),Math.max(1200,Math.min(900000,Number(place.importance||.1)*3000000)))});
+  const place=results[0];clientGlobe?.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(Number(place.lon),Number(place.lat),Math.max(1800,Math.min(180000,Number(place.importance||.1)*850000))),orientation:{heading:Cesium.Math.toRadians(18),pitch:Cesium.Math.toRadians(-48),roll:0}});
   message('clientMapStatus',place.display_name||'Local encontrado');
  }catch(e){message('clientMapStatus','Não foi possível pesquisar: '+e.message);}
 }
@@ -892,6 +1001,8 @@ $('clientMapSearchBtn')?.addEventListener('click',searchClientMapPlace);
 $('clientMapSearchInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchClientMapPlace()});
 $('mapSearchBtn')?.addEventListener('click',searchMapPlace);
 $('mapSearchInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchMapPlace()});
+$('map3DBuildings')?.addEventListener('click',()=>toggleOrbitBuildings(globe2,$('map3DBuildings'),'mapStatus'));
+$('clientMap3DBuildings')?.addEventListener('click',()=>toggleOrbitBuildings(clientGlobe,$('clientMap3DBuildings'),'clientMapStatus'));
 $('mapQuickHome')?.addEventListener('click',()=>$('mapZoomHome')?.click());
 $('mapQuickLabels')?.addEventListener('click',()=>$('mapToggleLabels')?.click());
 $('mapQuickLayers')?.addEventListener('click',()=>{
@@ -956,6 +1067,8 @@ $("shareBtn").onclick=()=>{
 
  watchId=navigator.geolocation.watchPosition(async position=>{
   if(!currentUser || watchId===null)return;
+  lastLocalPosition={lat:position.coords.latitude,lng:position.coords.longitude,accuracy:Math.round(position.coords.accuracy)};
+  updateClientLocationMarker(lastLocalPosition,false);
   const record={
    nickname:nickname.slice(0,32),
    lat:position.coords.latitude,
@@ -982,7 +1095,7 @@ $("shareBtn").onclick=()=>{
   stopLocalWatch();
  },{
   enableHighAccuracy:true,
-  maximumAge:5000,
+  maximumAge:1000,
   timeout:20000
  });
 };
@@ -1232,6 +1345,23 @@ $("aiStatus").onclick=()=>{
  $("aiOutput").textContent="Estado atual: "+Object.keys(shares).length+" registro(s) no banco. O assistente local não envia dados a um serviço externo.";
 };
 $("refreshData").onclick=()=>updateDashboard();
+
+/* Mobile map panel: keep the map clear and expose controls on demand. */
+const mobilePanelToggle=$('mapMobilePanelToggle');
+mobilePanelToggle?.addEventListener('click',()=>{
+ const stack=document.querySelector('.map-right-stack');
+ if(!stack)return;
+ const opened=stack.classList.toggle('mobile-open');
+ mobilePanelToggle.setAttribute('aria-expanded',String(opened));
+ mobilePanelToggle.querySelector('small').textContent=opened?'FECHAR':'PAINEL';
+});
+window.addEventListener('resize',()=>{
+ if(window.innerWidth>700){
+  document.querySelector('.map-right-stack')?.classList.remove('mobile-open');
+  mobilePanelToggle?.setAttribute('aria-expanded','false');
+  if(mobilePanelToggle?.querySelector('small'))mobilePanelToggle.querySelector('small').textContent='PAINEL';
+ }
+});
 
 /* AUTH STATE */
 onAuthStateChanged(auth,async user=>{
